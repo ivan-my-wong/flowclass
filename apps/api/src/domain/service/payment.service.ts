@@ -305,20 +305,20 @@ export class PaymentService {
   ): StudentEnrollCoursePricingInfo {
     if (!pricingInfo) return null
     if (pricingInfo.length === 0) return pricingInfo[0]
-    const totalNumOfLesson = this.sumIfArray(pricingInfo, 'numberOfLesson')
-    const totalPaymentAmount = this.sumIfArray(pricingInfo, 'paymentAmount')
-    const discountAmount = this.sumIfArray(pricingInfo, 'totalDiscount')
-    const additionalFee = this.sumIfArray(pricingInfo, 'additionalFee')
-    const originalFee = this.sumIfArray(pricingInfo, 'originalFee')
-    const couponDiscount = this.sumIfArray(pricingInfo, 'couponDiscount')
-    const directDiscount = this.sumIfArray(pricingInfo, 'directDiscount')
-    const bundleDiscount = this.sumIfArray(pricingInfo, 'bundleDiscount')
-    const recurringDiscount = this.sumIfArray(pricingInfo, 'recurringDiscount')
-    const numOfApplicant = this.sumIfArray(pricingInfo, 'numOfApplicant')
+    const totalNumOfLesson = this.sumIfArray(pricingInfo, 'numberOfLesson') || 1
+    const totalPaymentAmount = this.sumIfArray(pricingInfo, 'paymentAmount') || 0
+    const discountAmount = this.sumIfArray(pricingInfo, 'totalDiscount') || 0
+    const additionalFee = this.sumIfArray(pricingInfo, 'additionalFee') || 0
+    const originalFee = this.sumIfArray(pricingInfo, 'originalFee') || 0
+    const couponDiscount = this.sumIfArray(pricingInfo, 'couponDiscount') || 0
+    const directDiscount = this.sumIfArray(pricingInfo, 'directDiscount') || 0
+    const bundleDiscount = this.sumIfArray(pricingInfo, 'bundleDiscount') || 0
+    const recurringDiscount = this.sumIfArray(pricingInfo, 'recurringDiscount') || 0
+    const numOfApplicant = this.sumIfArray(pricingInfo, 'numOfApplicant') || 1
 
     const commonItems = pricingInfo
-      .map((info) => info.discountInfo.split(','))
-      .reduce((common, current) => common.filter((item) => current.includes(item)))
+      .map((info) => info?.discountInfo?.split(',') || [])
+      .reduce((common, current) => common.filter((item) => current.includes(item)), [])
 
     const discountInfo = commonItems.join(',')
 
@@ -326,7 +326,8 @@ export class PaymentService {
       courseId: pricingInfo[0].courseId,
       classId: pricingInfo[0].classId,
       numberOfLesson: totalNumOfLesson,
-      feePerLesson: totalPaymentAmount / totalNumOfLesson,
+      feePerLesson:
+        totalNumOfLesson > 0 ? totalPaymentAmount / totalNumOfLesson : totalPaymentAmount,
       originalFee,
       additionalFee,
       discountInfo,
@@ -345,8 +346,8 @@ export class PaymentService {
 
   sumIfArray(array: any[] | any, key: string) {
     if (Array.isArray(array)) {
-      return array.reduce((a, b) => a + b[key], 0)
+      return array.reduce((a, b) => a + (Number(b?.[key]) || 0), 0)
     }
-    return array[key]
+    return Number(array?.[key]) || 0
   }
 }

@@ -26,6 +26,7 @@ import { schoolState } from '@/stores/schoolData'
 import { InformationFieldTypes } from '@/types/applicationForm'
 import { TypeStudentEnrollment } from '@/types/student'
 import { StudentInfoResponse } from '@/types/studentMemo'
+import { extractFieldId } from '@/utils/string'
 
 type Props = {
   studentMemo: StudentInfoResponse
@@ -95,16 +96,8 @@ const EnrollmentFormDetail = ({
       .reduce((acc, o) => {
         if (!o.id) return acc
 
-        if (typeof o.id === 'string') {
-          const fields = o.id?.toString()?.split('.')
-
-          if (fields) {
-            const [flag, _, fieldId] = fields
-            acc[fieldId || flag] = o.value
-          }
-        } else {
-          acc[o.id] = o.value
-        }
+        const fieldId = extractFieldId(o.id)
+        acc[fieldId] = o.value
         return acc
       }, {} as Record<string, string[] | string | number | boolean | Date>)
   }, [studentEnrollment])
@@ -246,22 +239,19 @@ const EnrollmentFormDetail = ({
   }, [isOpenSelectField, selectFieldFormInstance])
 
   useEffect(() => {
-    if (data) {
-      const filteredFields = data.filter(
-        customfield =>
-          customfield.id &&
-          idToValueMap[customfield.id] !== null &&
-          idToValueMap[customfield.id] !== undefined
-      ) as InformationFieldTypes[]
-
-      // This part is wrong because everything is set
-      filteredFields.forEach(customfield => {
-        if (customfield.id && !!idToValueMap[customfield.id]) {
-          setValue(customfield.id.toString(), idToValueMap[customfield.id])
+    if (studentEnrollment) {
+      Object.keys(studentEnrollment).forEach(key => {
+        const field = studentEnrollment[key]
+        if (!field.isDefault) {
+          const fieldRawId = field.id || key
+          const fieldId = extractFieldId(fieldRawId)
+          if (fieldId && field.value !== undefined && field.value !== null) {
+            setValue(fieldId, field.value)
+          }
         }
       })
     }
-  }, [data, setValue, idToValueMap])
+  }, [studentEnrollment, setValue])
 
   useEffect(() => {
     if (!isFetching && availableFieldsSelectItems[0]?.itemValues.length > 0) {
@@ -291,40 +281,30 @@ const EnrollmentFormDetail = ({
     return (
       <FormProvider {...enrollmentForm}>
         <form className="w-full">
-          {Object.values(studentEnrollment)
-            ?.filter(d => !d.isDefault)
-            .map(customField => {
-              let completeCustomField: InformationFieldTypes
-
-              if (typeof customField.id === 'string') {
-                const correctField = data?.find(
-                  d => d.id === Number(customField.id.toString().split('.')[2])
-                )
-                completeCustomField = {
-                  ...customField,
-                  id: Number(customField.id.toString().split('.')[2]),
-                  question: correctField?.question ?? '',
-                  order: correctField?.order ?? 0,
-                  isDefault: correctField?.isDefault ?? false,
-                  type: correctField?.type ?? FieldTypes.DESCRIPTION,
-                  option: correctField?.option ?? [],
-                }
-              } else {
-                const correctField = data?.find(d => d.id === customField.id)
-                completeCustomField = {
-                  ...customField,
-                  id: customField.id,
-                  question: correctField?.question ?? '',
-                  order: correctField?.order ?? 0,
-                  isDefault: correctField?.isDefault ?? false,
-                  type: correctField?.type ?? FieldTypes.DESCRIPTION,
-                  option: correctField?.option ?? [],
-                }
+          {Object.entries(studentEnrollment)
+            ?.filter(([_, d]) => !d.isDefault)
+            .map(([key, customField]) => {
+              const fieldRawId = customField.id || key
+              const parsedId = Number(extractFieldId(fieldRawId))
+              const correctField = data?.find(d => d.id === parsedId)
+              const completeCustomField: InformationFieldTypes = {
+                id: parsedId,
+                question: correctField?.question || customField.question || '',
+                order: correctField?.order ?? 0,
+                isDefault:
+                  correctField?.isDefault ?? customField.isDefault ?? false,
+                type:
+                  correctField?.type ||
+                  customField.type ||
+                  FieldTypes.SHORT_ANSWER,
+                option: correctField?.option ?? [],
+                value: customField.value,
               }
-              if (!completeCustomField?.id) return <></>
+              if (!completeCustomField?.id || isNaN(completeCustomField.id))
+                return <React.Fragment key={key} />
               return (
                 <FormFields
-                  key={customField.id}
+                  key={`${parsedId}-${customField.value ?? ''}`}
                   customField={completeCustomField}
                   idToValueMap={idToValueMap}
                   handleDelete={handleDelete}

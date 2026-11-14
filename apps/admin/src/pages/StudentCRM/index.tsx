@@ -683,7 +683,9 @@ const StudentDatabase = (): JSX.Element => {
           const allStudentForms = studentData.studentForms
 
           const form = allStudentForms?.find(
-            (f: any) => extractFieldId(f.formFieldId) === fieldId?.toString()
+            (f: any) =>
+              extractFieldId(f.formFieldId) === fieldId?.toString() ||
+              (f.fieldId && f.fieldId.toString() === fieldId?.toString())
           )
 
           const value = form
@@ -709,7 +711,8 @@ const StudentDatabase = (): JSX.Element => {
               .map((student: StudentEnrolmentRecord) => {
                 const form = student.studentForms?.find(
                   (f: any) =>
-                    extractFieldId(f.formFieldId) === fieldId?.toString()
+                    extractFieldId(f.formFieldId) === fieldId?.toString() ||
+                    (f.fieldId && f.fieldId.toString() === fieldId?.toString())
                 )
                 return form?.formFieldValue?.toString() ?? ''
               })
@@ -717,7 +720,9 @@ const StudentDatabase = (): JSX.Element => {
           }
 
           const form = data.studentForms?.find(
-            (f: any) => extractFieldId(f.formFieldId) === fieldId?.toString()
+            (f: any) =>
+              extractFieldId(f.formFieldId) === fieldId?.toString() ||
+              (f.fieldId && f.fieldId.toString() === fieldId?.toString())
           )
           return form?.formFieldValue?.toString() ?? ''
         },

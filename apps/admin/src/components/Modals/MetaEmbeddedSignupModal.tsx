@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   FiAlertCircle as AlertCircle,
   FiCheck as Check,
+  FiExternalLink as ExternalLink,
   FiPhone as Phone,
 } from 'react-icons/fi'
 import {
@@ -28,7 +29,7 @@ interface IMetaEmbeddedSignupModalProps {
 interface IMetaSignupSessionData {
   business_id?: string
   phone_number_id?: string
-  waba_id: string
+  waba_id?: string
 }
 
 type Journey = 'new_number' | 'business_app'
@@ -63,10 +64,14 @@ export const MetaEmbeddedSignupModal = ({
   const [page, setPage] = useState<WizardPage>('welcome')
   const [journey, setJourney] = useState<Journey>('new_number')
   const [isHttpsOrigin, setIsHttpsOrigin] = useState(true)
+  const [localErrorMessage, setLocalErrorMessage] = useState<string>()
+  const [isWaitingLong, setIsWaitingLong] = useState(false)
+
   const authorizationCodeRef = useRef<string>()
   const sessionRef = useRef<IMetaSignupSessionData>()
   const stateRef = useRef<string>()
   const completionKeyRef = useRef<string>()
+  const completionTimeoutRef = useRef<NodeJS.Timeout>()
 
   const signup = signupQuery.data
   const status = signup?.status?.toLowerCase() || 'not_started'
@@ -76,6 +81,20 @@ export const MetaEmbeddedSignupModal = ({
     'provisioning',
     'phone_registration_pending',
   ].includes(status)
+
+  const hasError =
+    status === 'failed' ||
+    status === 'reauth_required' ||
+    status === 'payment_required' ||
+    !!localErrorMessage ||
+    completeMutation.isError
+
+  const displayErrorMessage =
+    localErrorMessage ||
+    signup?.lastErrorMessage ||
+    (completeMutation.error as any)?.response?.data?.message ||
+    (completeMutation.error as any)?.message ||
+    'Could not complete WhatsApp setup. Please check your permissions or payment settings and try again.'
 
   useEffect(() => {
     setIsHttpsOrigin(
@@ -94,32 +113,59 @@ export const MetaEmbeddedSignupModal = ({
     }
   }, [isConnected, isProvisioning, open, status])
 
-  const completeWhenReady = useCallback(async () => {
-    const code = authorizationCodeRef.current
-    const session = sessionRef.current
-    const state = stateRef.current
-    if (!currentInstitutionId || !code || !session?.waba_id || !state) return
-    const key = `${currentInstitutionId}:${state}:${session.waba_id}:${
-      session.phone_number_id || ''
-    }`
-    if (completionKeyRef.current === key) return
-    completionKeyRef.current = key
-    setPage('status')
-    try {
-      await completeMutation.mutateAsync({
-        institutionId: currentInstitutionId,
-        authorizationCode: code,
-        state,
-        wabaId: session.waba_id,
-        phoneNumberId: session.phone_number_id,
-        businessId: session.business_id,
-      })
-      await signupQuery.refetch()
-    } catch {
-      completionKeyRef.current = undefined
-      await signupQuery.refetch()
+  // Track long loading times to offer manual actions
+  useEffect(() => {
+    let timer: NodeJS.Timeout | undefined
+    if (page === 'meta' || (page === 'status' && !isConnected && !hasError)) {
+      setIsWaitingLong(false)
+      timer = setTimeout(() => {
+        setIsWaitingLong(true)
+      }, 15000)
+    } else {
+      setIsWaitingLong(false)
     }
-  }, [completeMutation, currentInstitutionId, signupQuery])
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [page, isConnected, hasError])
+
+  const completeWhenReady = useCallback(
+    async (forcedCode?: string) => {
+      const code = forcedCode || authorizationCodeRef.current
+      const session = sessionRef.current
+      const state = stateRef.current
+      if (!currentInstitutionId || !code || !state) return
+      const key = `${currentInstitutionId}:${state}:${
+        session?.waba_id || 'auto'
+      }:${session?.phone_number_id || ''}`
+      if (completionKeyRef.current === key) return
+      completionKeyRef.current = key
+
+      setPage('status')
+      setLocalErrorMessage(undefined)
+
+      try {
+        await completeMutation.mutateAsync({
+          institutionId: currentInstitutionId,
+          authorizationCode: code,
+          state,
+          wabaId: session?.waba_id,
+          phoneNumberId: session?.phone_number_id,
+          businessId: session?.business_id,
+        })
+        await signupQuery.refetch()
+      } catch (err: any) {
+        completionKeyRef.current = undefined
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          'Could not finish connecting WhatsApp. Please try again.'
+        setLocalErrorMessage(msg)
+        await signupQuery.refetch()
+      }
+    },
+    [completeMutation, currentInstitutionId, signupQuery]
+  )
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -138,29 +184,41 @@ export const MetaEmbeddedSignupModal = ({
           return
         }
         if (payload.event === 'ERROR') {
-          toast.error(
+          const errMsg =
+            payload.error_message ||
             'Meta could not complete the setup. Please check your permissions and try again.'
-          )
-          setPage('readiness')
+          toast.error(errMsg)
+          setLocalErrorMessage(errMsg)
+          setPage('status')
           return
         }
-        if (!payload.data?.waba_id) return
-        sessionRef.current = {
-          business_id: payload.data.business_id
-            ? String(payload.data.business_id)
-            : undefined,
-          phone_number_id: payload.data.phone_number_id
-            ? String(payload.data.phone_number_id)
-            : undefined,
-          waba_id: String(payload.data.waba_id),
+
+        const data = payload.data || payload
+        if (data?.waba_id || data?.phone_number_id || data?.business_id) {
+          sessionRef.current = {
+            business_id: data.business_id
+              ? String(data.business_id)
+              : undefined,
+            phone_number_id: data.phone_number_id
+              ? String(data.phone_number_id)
+              : undefined,
+            waba_id: data.waba_id ? String(data.waba_id) : undefined,
+          }
+          if (authorizationCodeRef.current) {
+            completeWhenReady()
+          }
         }
-        completeWhenReady()
       } catch {
         // Ignore unrelated messages
       }
     }
     window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
+    return () => {
+      window.removeEventListener('message', onMessage)
+      if (completionTimeoutRef.current) {
+        clearTimeout(completionTimeoutRef.current)
+      }
+    }
   }, [completeWhenReady])
 
   const waitForFacebookSdk = async (): Promise<void> => {
@@ -174,7 +232,11 @@ export const MetaEmbeddedSignupModal = ({
           resolve()
         } else if (attempts >= 100) {
           window.clearInterval(interval)
-          reject(new Error('Facebook SDK failed to load'))
+          reject(
+            new Error(
+              'Facebook SDK failed to load. Please check your ad-blocker or internet connection.'
+            )
+          )
         }
       }, 100)
     })
@@ -208,12 +270,21 @@ export const MetaEmbeddedSignupModal = ({
       response => {
         const code = response.authResponse?.code
         if (!code) {
-          toast.info('Meta setup was cancelled. No changes were made.')
+          toast.info('Meta setup was closed or cancelled.')
           setPage('readiness')
           return
         }
         authorizationCodeRef.current = code
-        completeWhenReady()
+        // If session info has already arrived from postMessage, complete immediately
+        if (sessionRef.current?.waba_id) {
+          completeWhenReady(code)
+        } else {
+          // Wait briefly for postMessage, otherwise complete anyway (backend auto-resolves WABA)
+          setPage('status')
+          completionTimeoutRef.current = setTimeout(() => {
+            completeWhenReady(code)
+          }, 1200)
+        }
       },
       {
         config_id: configId,
@@ -245,6 +316,7 @@ export const MetaEmbeddedSignupModal = ({
     authorizationCodeRef.current = undefined
     sessionRef.current = undefined
     completionKeyRef.current = undefined
+    setLocalErrorMessage(undefined)
     setPage('meta')
     try {
       const initiation = await initiateMutation.mutateAsync({
@@ -253,7 +325,9 @@ export const MetaEmbeddedSignupModal = ({
       })
       await launchMeta(initiation)
     } catch (error: any) {
-      toast.error(error?.message || 'Unable to open Meta. Please try again.')
+      const msg = error?.message || 'Unable to open Meta. Please try again.'
+      toast.error(msg)
+      setLocalErrorMessage(msg)
       setPage('readiness')
     }
   }
@@ -261,9 +335,15 @@ export const MetaEmbeddedSignupModal = ({
   const retryProvisioning = async () => {
     try {
       setPage('status')
+      setLocalErrorMessage(undefined)
       await retryMutation.mutateAsync()
       await signupQuery.refetch()
-    } catch {
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Retry failed. Please continue with Meta again.'
+      setLocalErrorMessage(msg)
       await signupQuery.refetch()
     }
   }
@@ -386,20 +466,71 @@ export const MetaEmbeddedSignupModal = ({
 
   const renderErrorResolution = () => {
     const errorCode = signup?.lastErrorCode
-    const errorMsg = signup?.lastErrorMessage || ''
+    const errorMsg = (displayErrorMessage || '').toLowerCase()
+
+    const isPaymentError =
+      errorCode === 'PAYMENT_REQUIRED' ||
+      status === 'payment_required' ||
+      errorMsg.includes('payment') ||
+      errorMsg.includes('billing') ||
+      errorMsg.includes('credit') ||
+      errorMsg.includes('funding') ||
+      errorMsg.includes('131031') ||
+      errorMsg.includes('2388040') ||
+      errorMsg.includes('2388091')
+
     const isPermissionError =
       errorCode === 'MISSING_PERMISSION' ||
-      errorMsg.toLowerCase().includes('permission') ||
-      errorMsg.toLowerCase().includes('business')
+      errorMsg.includes('permission') ||
+      errorMsg.includes('(#200)') ||
+      errorMsg.includes('admin')
 
     const isPhoneRegisteredError =
       errorCode === 'PHONE_ALREADY_REGISTERED' ||
-      errorMsg.toLowerCase().includes('already registered')
+      errorMsg.includes('already registered') ||
+      errorMsg.includes('133010')
 
     const isAuthError =
       errorCode === 'REAUTH_REQUIRED' ||
       errorCode === 'SESSION_EXPIRED' ||
-      errorMsg.toLowerCase().includes('expired')
+      errorMsg.includes('expired') ||
+      errorMsg.includes('token') ||
+      errorMsg.includes('oauth')
+
+    if (isPaymentError) {
+      return (
+        <div className="mt-3 text-xs bg-amber-50/90 p-3 rounded-lg space-y-2 border border-amber-200 text-left">
+          <p className="font-semibold text-amber-900">
+            Payment Setup Required:
+          </p>
+          <p className="text-amber-800">
+            Meta requires a payment method attached to your WhatsApp Business
+            Account before phone numbers can be registered for automated
+            messaging.
+          </p>
+          <ol className="list-decimal list-inside space-y-1.5 text-amber-900 font-medium">
+            <li>
+              Open{' '}
+              <a
+                href="https://business.facebook.com/wa/manage/payment-methods/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1"
+              >
+                Meta WhatsApp Payment Settings{' '}
+                <ExternalLink className="inline h-3 w-3" />
+              </a>{' '}
+              and add a payment method or credit card.
+            </li>
+            <li>
+              Once your payment method is saved in Meta, click{' '}
+              <strong>&quot;Retry setup&quot;</strong> below to complete your
+              phone registration.
+            </li>
+          </ol>
+        </div>
+      )
+    }
 
     if (isPermissionError) {
       return (
@@ -412,9 +543,10 @@ export const MetaEmbeddedSignupModal = ({
                 href="https://business.facebook.com/settings/people"
                 target="_blank"
                 rel="noreferrer"
-                className="underline font-semibold text-red-950 hover:text-red-800"
+                className="underline font-semibold text-red-950 hover:text-red-800 inline-flex items-center gap-1"
               >
-                Meta Business Settings
+                Meta Business Settings{' '}
+                <ExternalLink className="inline h-3 w-3" />
               </a>
               .
             </li>
@@ -439,7 +571,7 @@ export const MetaEmbeddedSignupModal = ({
           <ul className="list-disc list-inside space-y-1 text-red-800">
             <li>
               Choose a phone number not already linked to another WhatsApp
-              Business account.
+              Business Cloud API account.
             </li>
             <li>
               Click <strong>&quot;Continue with Meta again&quot;</strong> below.
@@ -524,11 +656,7 @@ export const MetaEmbeddedSignupModal = ({
       )
     }
 
-    if (
-      status === 'failed' ||
-      status === 'reauth_required' ||
-      status === 'payment_required'
-    ) {
+    if (hasError) {
       return (
         <div className="space-y-4 py-4">
           <div className="rounded-xl border border-red-200 bg-red-50 p-4">
@@ -536,9 +664,8 @@ export const MetaEmbeddedSignupModal = ({
             <h3 className="font-semibold text-red-950 text-sm">
               Setup needs attention
             </h3>
-            <p className="mt-1 text-xs text-red-900">
-              {signup?.lastErrorMessage ||
-                'We could not finish connecting WhatsApp. Please try again.'}
+            <p className="mt-1 text-xs text-red-900 leading-relaxed">
+              {displayErrorMessage}
             </p>
             {renderErrorResolution()}
           </div>
@@ -572,7 +699,10 @@ export const MetaEmbeddedSignupModal = ({
             <Button
               variant="ghost"
               className="w-full"
-              onClick={() => setPage('readiness')}
+              onClick={() => {
+                setLocalErrorMessage(undefined)
+                setPage('readiness')
+              }}
             >
               Start over
             </Button>
@@ -589,6 +719,30 @@ export const MetaEmbeddedSignupModal = ({
             Please wait while Meta verifies credentials and provisions your
             phone number.
           </p>
+          {isWaitingLong && (
+            <div className="mt-4 pt-3 border-t text-xs text-gray-500 space-y-2">
+              <p>
+                Taking longer than usual? You can check status or retry below.
+              </p>
+              <div className="flex justify-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => signupQuery.refetch()}
+                >
+                  <RefreshCw className="mr-1 h-3 w-3" />
+                  Refresh Status
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setPage('readiness')}
+                >
+                  Go Back
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )
@@ -607,6 +761,23 @@ export const MetaEmbeddedSignupModal = ({
         <div className="py-8 text-center space-y-3">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
           <p className="text-sm text-gray-600">Opening Meta login popup...</p>
+          <p className="text-xs text-gray-400">
+            Complete the steps in the Facebook popup window.
+          </p>
+          {isWaitingLong && (
+            <div className="pt-4 space-y-2">
+              <p className="text-xs text-amber-600">
+                Popup didn't open or was closed?
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage('readiness')}
+              >
+                Back to Setup
+              </Button>
+            </div>
+          )}
         </div>
       )}
       {page === 'status' && renderStatus()}

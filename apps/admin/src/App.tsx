@@ -92,7 +92,6 @@ const LocationsPage = lazy(() => import('@/pages/Locations'))
 const CreateLocation = lazy(() => import('@/pages/Locations/CreateLocation'))
 const UpdateLocation = lazy(() => import('@/pages/Locations/UpdateLocation'))
 
-const Integrations = lazy(() => import('@/pages/Integrations'))
 const WhatsappSetting = lazy(
   () => import('@/pages/Integrations/WhatsApp/WhatsappSetting')
 )
@@ -796,16 +795,7 @@ const App = (): JSX.Element => {
               <Route path="integrations">
                 <Route
                   path=""
-                  element={
-                    <ProtectedRoute
-                      element={<Integrations />}
-                      roleAllowed={[
-                        UserRole.MasterAdmin,
-                        UserRole.SiteAdmin,
-                        UserRole.SchoolAdmin,
-                      ]}
-                    />
-                  }
+                  element={<Navigate to="/custom-messages" replace />}
                 />
                 <Route
                   path="whatsapp"

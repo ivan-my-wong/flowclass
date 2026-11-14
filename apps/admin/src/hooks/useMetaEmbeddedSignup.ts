@@ -102,6 +102,7 @@ export const useMetaEmbeddedSignup = () => {
         enabled: !!currentInstitutionId,
         refetchInterval: data =>
           [
+            'meta_auth_pending',
             'meta_auth_completed',
             'provisioning',
             'phone_registration_pending',

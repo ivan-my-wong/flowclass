@@ -7,7 +7,7 @@ export interface MetaEmbeddedSignupCompletePayload {
   institutionId: number
   authorizationCode: string
   state: string
-  wabaId: string
+  wabaId?: string
   phoneNumberId?: string
   businessId?: string
 }

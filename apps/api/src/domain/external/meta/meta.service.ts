@@ -66,6 +66,22 @@ export class MetaService {
         status: MetaEmbeddedSignupStatus.FAILED,
       }
     }
+    if (
+      raw.includes('payment') ||
+      raw.includes('billing') ||
+      raw.includes('credit') ||
+      raw.includes('funding') ||
+      raw.includes('131031') ||
+      raw.includes('2388040') ||
+      raw.includes('2388091')
+    ) {
+      return {
+        code: 'PAYMENT_REQUIRED',
+        message:
+          'Meta requires a valid payment method on your WhatsApp Business Account. Please check your payment settings in Meta WhatsApp Manager and click Retry.',
+        status: MetaEmbeddedSignupStatus.PAYMENT_REQUIRED,
+      }
+    }
     if (raw.includes('already registered') || raw.includes('133010')) {
       return {
         code: 'PHONE_ALREADY_REGISTERED',
@@ -369,25 +385,41 @@ export class MetaService {
       signup.provisioningStep = 'asset_validation'
       await this.metaEmbeddedSignupRepository.save(signup)
 
+      let targetWabaId = completeDto.wabaId
+      if (!targetWabaId) {
+        const tokenInfo = await this.metaGraphApiService.debugToken(token.accessToken)
+        const wabaScope = tokenInfo.granularScopes?.find(
+          (s) => s.scope === 'whatsapp_business_management'
+        )
+        if (wabaScope?.target_ids?.length) {
+          targetWabaId = wabaScope.target_ids[0]
+        }
+      }
+      if (!targetWabaId) {
+        throw new BadRequestException(
+          'Meta did not return a WhatsApp Business Account ID. Please ensure you selected or created a WhatsApp Business Account in Meta setup.'
+        )
+      }
+
       const waba = await this.metaGraphApiService.getAccessibleWaba(
         completeDto.businessId,
-        completeDto.wabaId,
+        targetWabaId,
         token.accessToken
       )
       const phoneNumber = completeDto.phoneNumberId
         ? await this.metaGraphApiService.getPhoneNumber(
-            completeDto.wabaId,
+            targetWabaId,
             completeDto.phoneNumberId,
             token.accessToken
           )
-        : (await this.metaGraphApiService.getPhoneNumbers(completeDto.wabaId, token.accessToken))[0]
+        : (await this.metaGraphApiService.getPhoneNumbers(targetWabaId, token.accessToken))[0]
       if (!phoneNumber?.id) {
         throw new BadRequestException('Meta did not return a phone number for the selected WABA.')
       }
 
       signup.businessId = completeDto.businessId
       signup.embeddedSignupPayload = {
-        wabaId: completeDto.wabaId,
+        wabaId: targetWabaId,
         phoneNumberId: phoneNumber.id,
       }
       signup.provisioningStep = 'credential_storage'
@@ -401,10 +433,10 @@ export class MetaService {
       signup.provisioningStep = 'webhook_subscription'
       await this.metaEmbeddedSignupRepository.save(signup)
       try {
-        await this.metaGraphApiService.subscribeWaba(completeDto.wabaId, token.accessToken)
+        await this.metaGraphApiService.subscribeWaba(targetWabaId, token.accessToken)
       } catch (subErr) {
         this.logger.warn(
-          `WABA webhook subscription warning for ${completeDto.wabaId}: ${
+          `WABA webhook subscription warning for ${targetWabaId}: ${
             subErr instanceof Error ? subErr.message : subErr
           }`
         )

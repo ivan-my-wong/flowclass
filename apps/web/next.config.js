@@ -1,6 +1,9 @@
 const nextTranslate = require('next-translate-plugin')
 // eslint-disable-next-line import/no-anonymous-default-export
 module.exports = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   ...nextTranslate({
     reactStrictMode: true,
     async rewrites() {

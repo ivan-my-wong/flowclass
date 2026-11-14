@@ -1,7 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { isArray } from 'class-validator'
 import * as dayjs from 'dayjs'
-import { And, FindOptionsWhere, ILike, In, LessThanOrEqual, Like, MoreThanOrEqual, Raw } from 'typeorm'
+import {
+  And,
+  FindOptionsWhere,
+  ILike,
+  In,
+  LessThanOrEqual,
+  Like,
+  MoreThanOrEqual,
+  Raw,
+} from 'typeorm'
 
 import {
   GetNotificationLogDto,
@@ -290,9 +299,7 @@ export class NotificationRecordService {
             success: record.notificationStatus === NotificationStatus.SENT,
             status: record.notificationStatus as NotificationStatus,
             error:
-              record.notificationStatus === NotificationStatus.FAILED
-                ? record.message
-                : undefined,
+              record.notificationStatus === NotificationStatus.FAILED ? record.message : undefined,
           })
         } else {
           results.push({
@@ -303,10 +310,7 @@ export class NotificationRecordService {
           })
         }
       } catch (err: any) {
-        this.logger.error(
-          `Failed to resend notification record ${record.id}:`,
-          err?.message || err
-        )
+        this.logger.error(`Failed to resend notification record ${record.id}:`, err?.message || err)
         record.notificationStatus = NotificationStatus.FAILED
         record.message = err?.message || JSON.stringify(err)
         await this.notificationRecordRepository.save(record)

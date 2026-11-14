@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common'
 import axios from 'axios'
 
@@ -66,6 +67,8 @@ export interface IMetaTemplateMutationInput {
 
 @Injectable()
 export class MetaGraphApiService {
+  private readonly logger = new Logger(MetaGraphApiService.name)
+
   private get graphApiBase(): string {
     return 'https://graph.facebook.com/v21.0'
   }
@@ -112,6 +115,36 @@ export class MetaGraphApiService {
       }
     } catch (error) {
       throwMetaGraphApiError(error, 'Failed to exchange the Meta authorization code.')
+    }
+  }
+
+  async debugToken(accessToken: string): Promise<{
+    appId?: string
+    isValid?: boolean
+    granularScopes?: Array<{ scope: string; target_ids?: string[] }>
+  }> {
+    const { appId, appSecret } = this.getAppCredentials()
+    try {
+      const response = await axios.get<{
+        data?: {
+          app_id?: string
+          is_valid?: boolean
+          granular_scopes?: Array<{ scope: string; target_ids?: string[] }>
+        }
+      }>(`${this.graphApiBase}/debug_token`, {
+        params: {
+          input_token: accessToken,
+          access_token: `${appId}|${appSecret}`,
+        },
+      })
+      return {
+        appId: response.data?.data?.app_id,
+        isValid: response.data?.data?.is_valid,
+        granularScopes: response.data?.data?.granular_scopes,
+      }
+    } catch (error) {
+      this.logger.warn(`Failed to debug token: ${error}`)
+      return {}
     }
   }
 

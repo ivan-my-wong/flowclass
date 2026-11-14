@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import AlertBox from '@/components/Boxes/AlertBox'
 import SkeletonLoader from '@/components/Loaders/SkeletonLoader'
+import WhatsappSettingModal from '@/components/Modals/WhatsappSettingModal'
 import PaginatedItems from '@/components/Pagination/Pagination'
 import useConfirm from '@/hooks/useGlobalConfirm'
 import useWhatsappTemplateData from '@/hooks/useWhatsappTemplateData'
@@ -18,6 +19,7 @@ import WhatsappTemplateItem from './WhatsappTemplateItem'
 
 const ListWhatsappTemplate = (): JSX.Element => {
   const { t } = useTranslation()
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false)
   const [params, setParams] = useState<
     Record<string, any> & PaginateOptionParams
   >({
@@ -88,7 +90,7 @@ const ListWhatsappTemplate = (): JSX.Element => {
       <AlertBox
         content={t('setting:whatsappSetting.reminder')}
         actionText={t('setting:whatsappSetting.whatsAppApiSettings') as string}
-        actionLink="/integrations/whatsapp"
+        onActionClick={() => setIsSettingsModalOpen(true)}
       />
       <FilterWhatsappTemplate params={params} setParams={setParams} />
       <div className="flex flex-col gap-4 justify-start items-start w-full">
@@ -122,6 +124,10 @@ const ListWhatsappTemplate = (): JSX.Element => {
           </PaginatedItems>
         )}
       </div>
+      <WhatsappSettingModal
+        open={isSettingsModalOpen}
+        onOpenChange={setIsSettingsModalOpen}
+      />
     </div>
   )
 }

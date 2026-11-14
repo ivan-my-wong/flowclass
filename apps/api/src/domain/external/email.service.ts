@@ -3350,7 +3350,8 @@ export class EmailService {
       subject: emailSubject,
       message:
         status === NotificationStatus.FAILED
-          ? msg?.message || (typeof msg?.body === 'string' ? msg.body : JSON.stringify(msg?.body ?? msg))
+          ? msg?.message ||
+            (typeof msg?.body === 'string' ? msg.body : JSON.stringify(msg?.body ?? msg))
           : undefined,
       notificationStatus: status,
       sentAt: status === NotificationStatus.SENT ? new Date() : undefined,
@@ -3387,7 +3388,8 @@ export class EmailService {
       process.env.SMTP_FROM_EMAIL ||
       process.env.SMTP_USER ||
       process.env.MAIL_FROM ||
-      (from?.email || 'info@flowclass.io')
+      from?.email ||
+      'info@flowclass.io'
     const senderDisplayName = from?.name || process.env.SMTP_FROM_NAME || 'Flowclass'
     const replyToEmail = replyTo?.email || from?.email || smtpFromEmail
     const replyToName = replyTo?.name || from?.name || senderDisplayName
@@ -3942,8 +3944,7 @@ export class EmailService {
   }
 
   public async resendNotificationRecord(record: NotificationRecord): Promise<NotificationRecord> {
-    const recipientEmail =
-      record.recipientUserEmail || record.user?.email
+    const recipientEmail = record.recipientUserEmail || record.user?.email
     if (!recipientEmail) {
       record.notificationStatus = NotificationStatus.FAILED
       record.message = 'No recipient email address available to resend.'
@@ -4013,12 +4014,14 @@ export class EmailService {
       } else {
         record.notificationStatus = NotificationStatus.FAILED
         record.message =
-          msg?.message || (typeof msg?.body === 'string' ? msg.body : JSON.stringify(msg?.body ?? msg))
+          msg?.message ||
+          (typeof msg?.body === 'string' ? msg.body : JSON.stringify(msg?.body ?? msg))
       }
     } catch (err: any) {
       record.notificationStatus = NotificationStatus.FAILED
       record.message =
-        err?.message || (typeof err?.body === 'string' ? err.body : JSON.stringify(err?.body ?? err))
+        err?.message ||
+        (typeof err?.body === 'string' ? err.body : JSON.stringify(err?.body ?? err))
     }
 
     await this.notificationRecordRepository.save(record)

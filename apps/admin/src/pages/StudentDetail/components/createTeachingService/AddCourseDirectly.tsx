@@ -66,15 +66,45 @@ const AddCourseDirectly = (props: Props): React.ReactElement => {
     : totalShowStudent
 
   const onSubmitAddCourseDirectly = async (data: InputFields) => {
+    const periodIdNum = data.periodId
+      ? parseInt(data.periodId.toString(), 10)
+      : undefined
+    const validPeriodId =
+      periodIdNum != null && !Number.isNaN(periodIdNum)
+        ? periodIdNum
+        : undefined
+    const priceOptionIdNum = data.priceOptionId
+      ? Number(data.priceOptionId)
+      : undefined
+    const validPriceOptionId =
+      priceOptionIdNum != null && !Number.isNaN(priceOptionIdNum)
+        ? priceOptionIdNum
+        : undefined
+
+    const firstBulkStudent =
+      bulkAssignCourse && bulkAssignCourse.length > 0
+        ? bulkAssignCourse[0]
+        : null
+    const effectiveUserAliasId =
+      currentDetail?.userAliasId || firstBulkStudent?.userAliasId || 0
+    const effectiveEmail =
+      currentDetail?.email !== ''
+        ? currentDetail?.email
+        : firstBulkStudent?.email
+    const effectivePhone = currentDetail?.phone || firstBulkStudent?.phone || ''
+    const effectiveName = currentDetail?.name || firstBulkStudent?.name || ''
+
     const params: StudentCreateTeachingServiceRequestDto = {
       ...currentDetail,
-      userAliasId: currentDetail.userAliasId,
-      email: currentDetail.email !== '' ? currentDetail.email : undefined,
+      userAliasId: effectiveUserAliasId,
+      email: effectiveEmail !== '' ? effectiveEmail : undefined,
+      phone: effectivePhone,
+      name: effectiveName,
       courseId: Number(data.courseId),
       classId: Number(data.classId),
-      periodId: parseInt(data.periodId.toString(), 10),
-      recurringScheduleId: parseInt(data.periodId.toString(), 10),
-      appointmentId: parseInt(data.periodId.toString(), 10),
+      periodId: validPeriodId,
+      recurringScheduleId: validPeriodId,
+      appointmentId: validPeriodId,
       firstLessonDate: data.classLessonDate,
       lessonPrice: (() => {
         const raw = data.customPackagePrice
@@ -82,11 +112,9 @@ const AddCourseDirectly = (props: Props): React.ReactElement => {
           return raw
         }
         if (isFreeLesson) return 0
-        return Number(data.feePerLesson)
+        return Number(data.feePerLesson) || 0
       })(),
-      priceOptionId: data.priceOptionId
-        ? Number(data.priceOptionId)
-        : undefined,
+      priceOptionId: validPriceOptionId,
       bulkAssignCourse: bulkAssignCourse?.map(o => {
         return {
           userAliasId: o.userAliasId,

@@ -20,6 +20,7 @@ import {
 } from 'class-validator'
 
 import { IsDateRange } from '@/common/decorators/is-date-range.decorator'
+import { RegularScheduleLessonPreviewPeriodGroup } from '@/application/student/course/dto/regular-schedules.dto'
 import { FieldType } from '@/models/common-field.entity'
 import { LessonString } from '@/models/custom-types/lesson-string'
 import { EnrollCourse, StudentFormResponse } from '@/models/enroll-courses.entity'
@@ -419,6 +420,26 @@ export class AddTeachingServiceDto extends CreateStudentDto {
   @Type(() => PeriodV2Dto)
   individualLessons?: PeriodV2Dto[]
 
+  @ApiPropertyOptional({
+    type: [RegularScheduleLessonPreviewPeriodGroup],
+    example: [],
+    isArray: true,
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => RegularScheduleLessonPreviewPeriodGroup)
+  selectedRegularSchedulePreviewV2?: RegularScheduleLessonPreviewPeriodGroup[]
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['2025-08-10T14:50:00.000Z 2025-08-10T15:50:00.000Z'],
+    isArray: true,
+  })
+  @IsOptional()
+  @IsArray()
+  individualPickedLessonsString?: string[]
+
   @ApiProperty({
     example: 1,
   })
@@ -435,21 +456,36 @@ export class AddTeachingServiceDto extends CreateStudentDto {
 
   // This is only needed when the user selected a regular course or events
   @ApiPropertyOptional({ example: 75 })
-  @Transform(({ value }) => Number(value))
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '' || Number.isNaN(Number(value))) {
+      return undefined
+    }
+    return Number(value)
+  })
   @IsInt()
   @IsOptional()
   periodId?: number
 
   // This is only needed when the user selected a recurring course
   @ApiPropertyOptional({ example: 75 })
-  @Transform(({ value }) => Number(value))
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '' || Number.isNaN(Number(value))) {
+      return undefined
+    }
+    return Number(value)
+  })
   @IsInt()
   @IsOptional()
   recurringScheduleId?: number
 
   // This is only needed when the user selected an appointment class
   @ApiPropertyOptional({ example: 75 })
-  @Transform(({ value }) => Number(value))
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '' || Number.isNaN(Number(value))) {
+      return undefined
+    }
+    return Number(value)
+  })
   @IsInt()
   @IsOptional()
   appointmentId?: number
@@ -462,11 +498,23 @@ export class AddTeachingServiceDto extends CreateStudentDto {
   firstLessonDate: LessonString
 
   @ApiPropertyOptional({ example: 75 })
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '' || Number.isNaN(Number(value))) {
+      return undefined
+    }
+    return Number(value)
+  })
   @IsOptional()
   @IsNumber()
   lessonPrice?: number
 
   @ApiPropertyOptional({ example: 1 })
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '' || Number.isNaN(Number(value))) {
+      return undefined
+    }
+    return Number(value)
+  })
   @IsOptional()
   @IsNumber()
   priceOptionId?: number

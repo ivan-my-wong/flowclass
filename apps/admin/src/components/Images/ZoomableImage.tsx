@@ -20,6 +20,8 @@ export type ZoomableImageProps = {
   width?: string
   /** Object fit for both thumbnail and modal. Default `'contain'` */
   objectFit?: 'cover' | 'fill' | 'contain'
+  /** Aspect ratio for ImageAspect. Defaults to 16/9 if omitted. */
+  ratio?: number
   /** aria-label for zoom in button. Default `'Zoom in'` */
   zoomInAriaLabel?: string
   /** aria-label for zoom out button. Default `'Zoom out'` */
@@ -39,6 +41,7 @@ const ZoomableImage = ({
   s3,
   width = '100%',
   objectFit = 'contain',
+  ratio,
   zoomInAriaLabel = 'Zoom in',
   zoomOutAriaLabel = 'Zoom out',
   className,
@@ -65,6 +68,7 @@ const ZoomableImage = ({
         src={src}
         width={width}
         alt={alt}
+        ratio={ratio}
         objectFit={objectFit}
       />
     )
@@ -97,6 +101,7 @@ const ZoomableImage = ({
           src={src}
           width={width}
           alt={alt}
+          ratio={ratio}
           objectFit={objectFit}
         />
       </button>
@@ -151,6 +156,7 @@ const ZoomableImage = ({
               src={src}
               width="100%"
               alt={alt}
+              ratio={ratio}
               objectFit={objectFit}
             />
           </div>

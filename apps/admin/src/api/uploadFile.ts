@@ -137,14 +137,52 @@ export const deleteInstitutionGalleryImage = async ({
   return res.data.data
 }
 
-export const getS3PrivateFileUrl = async (key: string): Promise<string> => {
-  const res = await apiClient.get({
-    needAuth: true,
-    url: '/admin/media/s3-presigned-url',
-    params: {
-      key,
-    },
-  })
+const privateUrlCache = new Map<string, { url: string; expiresAt: number }>()
+const inFlightRequests = new Map<string, Promise<string>>()
 
-  return res.data.data
+export const getS3PrivateFileUrl = async (key: string): Promise<string> => {
+  if (!key) return ''
+  if (
+    key.startsWith('http://') ||
+    key.startsWith('https://') ||
+    key.startsWith('data:') ||
+    key.startsWith('blob:')
+  ) {
+    return key
+  }
+
+  const now = Date.now()
+  const cached = privateUrlCache.get(key)
+  if (cached && cached.expiresAt > now) {
+    return cached.url
+  }
+
+  const existingRequest = inFlightRequests.get(key)
+  if (existingRequest) {
+    return existingRequest
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const res = await apiClient.get({
+        needAuth: true,
+        url: '/admin/media/s3-presigned-url',
+        params: {
+          key,
+        },
+      })
+
+      const url = res.data.data
+      privateUrlCache.set(key, {
+        url,
+        expiresAt: Date.now() + 10 * 60 * 1000,
+      })
+      return url
+    } finally {
+      inFlightRequests.delete(key)
+    }
+  })()
+
+  inFlightRequests.set(key, fetchPromise)
+  return fetchPromise
 }

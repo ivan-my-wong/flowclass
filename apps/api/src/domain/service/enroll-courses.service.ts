@@ -1192,12 +1192,15 @@ export class EnrollCoursesService {
       siteId,
     })
 
+    const safeLessonCount = lessonCount && lessonCount > 0 ? lessonCount : 1
+    const lessonPrice = Number(meta.lessonPrice) || 0
+
     return {
       courseId,
       classId,
-      numberOfLesson: lessonCount,
-      feePerLesson: meta.lessonPrice / lessonCount,
-      originalFee: meta.lessonPrice,
+      numberOfLesson: safeLessonCount,
+      feePerLesson: lessonPrice / safeLessonCount,
+      originalFee: lessonPrice,
       discountInfo: isTrialLesson ? PromotionType.TRIAL_LESSON : '',
       couponDiscount: 0,
       additionalFee: 0,
@@ -1205,9 +1208,9 @@ export class EnrollCoursesService {
       bundleDiscount: 0,
       recurringDiscount: 0,
       totalDiscount: 0,
-      paymentAmount: +meta.lessonPrice,
-      numOfApplicant: applicantCount,
-      currency: siteSettings.currency as STRIPE_CURRENCY, // Assuming HKD as default currency
+      paymentAmount: lessonPrice,
+      numOfApplicant: applicantCount || 1,
+      currency: siteSettings?.currency as STRIPE_CURRENCY, // Assuming HKD as default currency
       classTrialLesson,
       priceOptionId: meta.priceOptionId,
     }
@@ -1264,13 +1267,18 @@ export class EnrollCoursesService {
   }
 
   calculateTotalRegularV2Lesson(meta: MetaRef) {
-    const totalLesson = meta.selectedRegularSchedulePreviewV2?.reduce(
-      (acc, curr) => acc + curr.lessons.length,
-      0
-    )
+    const totalLesson =
+      meta.selectedRegularSchedulePreviewV2?.reduce(
+        (acc, curr) => acc + (curr.lessons?.length || 0),
+        0
+      ) ||
+      meta.individualPickedLessonsString?.length ||
+      1
+
+    const lessonCount = meta.individualPickedLessonsString?.length || totalLesson || 1
 
     return {
-      lessonCount: meta.individualPickedLessonsString?.length ?? totalLesson,
+      lessonCount,
       totalLesson,
     }
   }

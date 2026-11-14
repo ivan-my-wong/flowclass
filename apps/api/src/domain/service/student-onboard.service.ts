@@ -411,12 +411,18 @@ export class StudentOnbService {
     if (userAliases.length === 0) return []
 
     // 1. Fetch studentForms separately
-    const userAliasIds = userAliases.map((ua) => ua.id)
+    const userAliasIds = userAliases.map((ua) => ua.id).filter(Boolean)
+    const userIds = userAliases.map((ua) => ua.userId).filter(Boolean)
     const studentForms = await this.studentFormRepository.find({
-      where: { userAliasId: In(userAliasIds) },
+      where: [
+        ...(userAliasIds.length > 0 ? [{ userAliasId: In(userAliasIds) }] : []),
+        ...(userIds.length > 0 ? [{ userId: In(userIds) }] : []),
+      ],
       select: [
         'id',
+        'userId',
         'userAliasId',
+        'fieldId',
         'formFieldId',
         'formFieldType',
         'formFieldValue',
@@ -430,6 +436,16 @@ export class StudentOnbService {
           studentFormsMap.set(form.userAliasId, [])
         }
         studentFormsMap.get(form.userAliasId)!.push(form)
+      }
+    }
+    for (const ua of userAliases) {
+      if (!studentFormsMap.has(ua.id) && ua.userId) {
+        const formsByUserId = studentForms.filter(
+          (f) => f.userId === ua.userId && (!f.userAliasId || f.userAliasId === ua.id)
+        )
+        if (formsByUserId.length > 0) {
+          studentFormsMap.set(ua.id, formsByUserId)
+        }
       }
     }
 
@@ -1856,11 +1872,34 @@ export class StudentOnbService {
         } as PeriodLessons,
       ]
     } else if (selectedClass.type === ClassTypeEnum.REGULAR_V2) {
-      selectedClassMeta.individualPickedLessonsString = params.individualLessons?.map((period) => {
-        return new LessonString([period.startTime, period.endTime].join(' '))
-      })
+      if (
+        params.selectedRegularSchedulePreviewV2 &&
+        params.selectedRegularSchedulePreviewV2.length > 0
+      ) {
+        selectedClassMeta.selectedRegularSchedulePreviewV2 = params.selectedRegularSchedulePreviewV2
+      }
+      if (
+        params.individualPickedLessonsString &&
+        params.individualPickedLessonsString.length > 0
+      ) {
+        selectedClassMeta.individualPickedLessonsString = params.individualPickedLessonsString.map(
+          (str) => (typeof str === 'string' ? new LessonString(str) : str)
+        )
+      } else if (params.individualLessons && params.individualLessons.length > 0) {
+        selectedClassMeta.individualPickedLessonsString = params.individualLessons?.map(
+          (period) => {
+            return new LessonString([period.startTime, period.endTime].join(' '))
+          }
+        )
+      } else if (params.firstLessonDate) {
+        selectedClassMeta.individualPickedLessonsString = [
+          typeof params.firstLessonDate === 'string'
+            ? new LessonString(params.firstLessonDate)
+            : params.firstLessonDate,
+        ]
+      }
     }
-    if (selectedClass.type !== ClassTypeEnum.SUBSCRIPTION) {
+    if (selectedClass.type !== ClassTypeEnum.SUBSCRIPTION && params.firstLessonDate) {
       selectedClassMeta.pickedFirstDate = params.firstLessonDate.toString()
     }
 
@@ -3548,43 +3587,90 @@ export class StudentOnbService {
       userAliasId || 0,
       institutionId
     )
-    const studentForms = await this.studentFormRepository.find({
-      where: [{ userId, institutionId, userAliasId }],
-      order: { updatedAt: 'DESC' },
-    })
+    let studentForms: StudentForm[] = []
+    if (userAliasId) {
+      studentForms = await this.studentFormRepository.find({
+        where: { userAliasId, institutionId },
+        order: { updatedAt: 'ASC' },
+      })
+      if (studentForms.length === 0 && userId) {
+        studentForms = await this.studentFormRepository.find({
+          where: { userId, institutionId },
+          order: { updatedAt: 'ASC' },
+        })
+      }
+    } else if (userId) {
+      studentForms = await this.studentFormRepository.find({
+        where: { userId, institutionId },
+        order: { updatedAt: 'ASC' },
+      })
+    } else {
+      studentForms = await this.studentFormRepository.find({
+        where: { institutionId },
+        order: { updatedAt: 'ASC' },
+      })
+    }
     let studentFormData = {}
 
     if (studentForms.length > 0) {
-      const listOfFieldIds = studentForms.map((studentForm) => {
-        return getNumberIdFromFieldId(studentForm.formFieldId)
-      })
+      const listOfFieldIds = studentForms
+        .map((studentForm) => {
+          return (
+            getNumberIdFromFieldId(studentForm.formFieldId) ||
+            getNumberIdFromFieldId(studentForm.fieldId)
+          )
+        })
+        .filter((id): id is number => id !== null && id !== undefined)
 
-      const listOfFields = await this.commonFieldRepository.find({
-        where: { id: In(listOfFieldIds) },
-      })
+      const listOfFields =
+        listOfFieldIds.length > 0
+          ? await this.commonFieldRepository.find({
+              where: { id: In(listOfFieldIds) },
+            })
+          : []
 
       studentFormData = _.reduce(
         studentForms,
         (data, studentForm: StudentForm) => {
-          if (studentForm.formFieldValue) {
+          if (
+            studentForm.formFieldValue !== undefined &&
+            studentForm.formFieldValue !== null
+          ) {
+            const formFieldKey =
+              getNumberIdFromFieldId(studentForm.formFieldId) ||
+              getNumberIdFromFieldId(studentForm.fieldId)
+
             const fieldType = listOfFields.find((field) => {
+              if (formFieldKey) {
+                return field.id === formFieldKey
+              }
               const formFieldId = studentForm.formFieldId
-              if (isNaN(Number(formFieldId))) {
+              if (formFieldId && isNaN(Number(formFieldId))) {
                 return formFieldId.includes(field.id.toString())
               }
               return +formFieldId === field.id
             })
 
-            const fieldId = fieldType?.id || getNumberIdFromFieldId(studentForm.formFieldId)
-            const question = fieldType?.question || studentForm.formFieldQuestion || studentForm.metadata?.question
-            const order = fieldType?.order ?? studentForm.formFieldOrder ?? studentForm.metadata?.order
-            const columnMapping = fieldType?.columnMapping || studentForm.formFieldColumnMapping || studentForm.metadata?.columnMapping
-            const isDefault = fieldType?.isDefault ?? studentForm.formFieldIsDefault ?? studentForm.metadata?.isDefault
+            const fieldId = fieldType?.id || formFieldKey
+            const question =
+              fieldType?.question || studentForm.formFieldQuestion || studentForm.metadata?.question
+            const order =
+              fieldType?.order ?? studentForm.formFieldOrder ?? studentForm.metadata?.order
+            const columnMapping =
+              fieldType?.columnMapping ||
+              studentForm.formFieldColumnMapping ||
+              studentForm.metadata?.columnMapping
+            const isDefault =
+              fieldType?.isDefault ??
+              studentForm.formFieldIsDefault ??
+              studentForm.metadata?.isDefault
             const type = fieldType?.type || studentForm.formFieldType || studentForm.metadata?.type
             const isRequire = fieldType?.isRequire ?? false
             const option = fieldType?.option
 
-            data[studentForm.formFieldId] = {
+            const key = studentForm.formFieldId || (fieldId ? `applicant.0.${fieldId}` : String(studentForm.id))
+
+            data[key] = {
               id: fieldId,
               question,
               order,
@@ -3684,7 +3770,12 @@ export class StudentOnbService {
 
       const existingForm = existingFormsMap.get(fieldKey)
       const fieldIdStr = `applicant.0.${fieldKey}`
-      const stringVal = typeof item.value === 'string' ? item.value : (item.value !== undefined && item.value !== null ? JSON.stringify(item.value) : '')
+      const stringVal =
+        typeof item.value === 'string'
+          ? item.value
+          : item.value !== undefined && item.value !== null
+          ? JSON.stringify(item.value)
+          : ''
 
       if (existingForm) {
         existingForm.formFieldValue = stringVal
@@ -3692,7 +3783,8 @@ export class StudentOnbService {
         existingForm.formFieldType = item.type || existingForm.formFieldType
         existingForm.formFieldIsDefault = item.isDefault ?? existingForm.formFieldIsDefault
         existingForm.formFieldOrder = item.order ?? existingForm.formFieldOrder
-        existingForm.formFieldColumnMapping = item.columnMapping ?? existingForm.formFieldColumnMapping
+        existingForm.formFieldColumnMapping =
+          item.columnMapping ?? existingForm.formFieldColumnMapping
         existingForm.metadata = {
           ...item,
           id: fieldIdStr,

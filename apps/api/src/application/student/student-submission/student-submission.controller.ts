@@ -104,4 +104,3 @@ export class StudentSubmissionController {
     return this.studentSubmissionService.removeStudentMaterial(institutionId, materialId, user.id)
   }
 }
-

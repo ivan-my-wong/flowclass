@@ -59,6 +59,8 @@ const useEnrollmentFormData = () => {
         QUERY_KEY.enrollmentForm.studentEnrollmentKey,
         currentSchoolId,
         currentSiteId,
+        params.userAliasId,
+        params.userId,
       ],
       () =>
         GetStudentEnrollment({
@@ -86,7 +88,10 @@ const useEnrollmentFormData = () => {
         toast.success(t('student:edit.addEnrollmentCustomFieldSuccess'))
         await queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.enrollmentForm.studentEnrollmentKey],
-        }) // call API get detail
+        })
+        await queryClient.invalidateQueries({
+          queryKey: [QUERY_KEY.student.studentListNewKey],
+        })
       },
       onError: (error: ApiError) => {
         handleApiError({ error, t })
@@ -101,7 +106,10 @@ const useEnrollmentFormData = () => {
         toast.success(t('student:edit.deleteEnrollmentCustomFieldSuccess'))
         await queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.enrollmentForm.studentEnrollmentKey],
-        }) // call API get detail
+        })
+        await queryClient.invalidateQueries({
+          queryKey: [QUERY_KEY.student.studentListNewKey],
+        })
       },
       onError: (error: ApiError) => {
         handleApiError({ error, t })

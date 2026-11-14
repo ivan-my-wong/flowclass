@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,6 +12,7 @@ import {
 
 import { Spinner } from '@/components/Loaders/Spinner'
 import MetaEmbeddedSignupModal from '@/components/Modals/MetaEmbeddedSignupModal'
+import WhatsappSettingModal from '@/components/Modals/WhatsappSettingModal'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import {
@@ -38,6 +38,7 @@ export const WhatsappConnection = ({
   const signupQuery = useGetEmbeddedSignup()
 
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false)
 
   const signup = signupQuery.data
   const status = signup?.status?.toLowerCase() || 'not_started'
@@ -118,12 +119,15 @@ export const WhatsappConnection = ({
             <MessageCircle className="w-4 h-4 mr-1.5" />
             {isConnected ? 'Manage / Reconnect WhatsApp' : 'Connect WhatsApp'}
           </Button>
-          <Link to="/integrations/whatsapp">
-            <Button size="sm" variant="ghost" className="text-xs text-gray-600">
-              <Settings className="w-3.5 h-3.5 mr-1" />
-              Settings
-            </Button>
-          </Link>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-xs text-gray-600"
+            onClick={() => setIsSettingsModalOpen(true)}
+          >
+            <Settings className="w-3.5 h-3.5 mr-1" />
+            Settings
+          </Button>
         </div>
 
         <a
@@ -139,6 +143,11 @@ export const WhatsappConnection = ({
       <MetaEmbeddedSignupModal
         open={isSignupModalOpen}
         onOpenChange={setIsSignupModalOpen}
+      />
+
+      <WhatsappSettingModal
+        open={isSettingsModalOpen}
+        onOpenChange={setIsSettingsModalOpen}
       />
     </Card>
   )

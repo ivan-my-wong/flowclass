@@ -35,6 +35,7 @@ import { StudentFormResponse } from '@/types/enrollCourse'
 import { StudentUpdateTeachingServiceRequestDto } from '@/types/studentAddTeachingService'
 import { EditStudentContactInfoV2RequestDto } from '@/types/studentMemo'
 import { StudentUser } from '@/types/user'
+import { extractFieldId } from '@/utils/string'
 
 import EnrollmentFormDetail from './components/EnrollmentForm'
 import RightHeaderStudentDetail from './components/RightHeaderStudentDetail'
@@ -171,6 +172,14 @@ const StudentDetail = (): React.ReactElement => {
     mutationFn: (params: StudentUpdateTeachingServiceRequestDto) =>
       UpdateStudentEnrollment(params),
     onSuccess: async () => {
+      queryClient.invalidateQueries([
+        QUERY_KEY.enrollmentForm.studentEnrollmentKey,
+      ])
+      queryClient.invalidateQueries([QUERY_KEY.student.studentListNewKey])
+      queryClient.invalidateQueries([
+        QUERY_KEY.student.getStudentDetailKey,
+        Number(userAliasId),
+      ])
       toast.success(t('student:edit.updateEnrollmentSuccess'))
       setIsDisabled(true)
     },
@@ -213,7 +222,7 @@ const StudentDetail = (): React.ReactElement => {
 
     if (studentEnrollment && Object.keys(studentEnrollment).length > 0) {
       const metadata = Object.keys(studentEnrollment).map(field => {
-        const fieldId = field.split('.')[2]
+        const fieldId = extractFieldId(field)
         const newField = studentEnrollment[field]
         newField.value = dataEnrollmentForm[fieldId]
         return newField

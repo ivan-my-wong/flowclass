@@ -223,7 +223,8 @@ const ExportCsvButton = ({
       const fieldId = header.key.replace('custom_', '')
       const form = student.studentForms?.find(
         (sf: StudentFormListResponse) =>
-          extractFieldId(sf.formFieldId) === fieldId
+          (sf.formFieldId && extractFieldId(sf.formFieldId) === fieldId) ||
+          (sf.fieldId && sf.fieldId.toString() === fieldId)
       )
       csvRow[header.key] = form?.formFieldValue?.toString() ?? ''
     })

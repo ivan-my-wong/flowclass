@@ -143,8 +143,7 @@ const NotificationLog = (): JSX.Element => {
           })
         )
       } else {
-        const errorMsg =
-          res?.results?.[0]?.error || 'Failed to resend email'
+        const errorMsg = res?.results?.[0]?.error || 'Failed to resend email'
         toast.error(errorMsg)
       }
     } catch (err: any) {
@@ -224,9 +223,7 @@ const NotificationLog = (): JSX.Element => {
       filter: false,
       sortable: false,
       width: 105,
-      cellRenderer: ({
-        data,
-      }: ICellRendererParams<NotificationRecordItem>) => {
+      cellRenderer: ({ data }: ICellRendererParams<NotificationRecordItem>) => {
         if (!data) return null
         const isFailed = data.notificationStatus === 'FAILED'
         const isEmail = data.channel === 'EMAIL' || !data.channel
@@ -395,11 +392,7 @@ const NotificationLog = (): JSX.Element => {
       selectedNotificationType,
       selectedNotificationStatus,
     })
-  }, [
-    notificationsList,
-    selectedNotificationType,
-    selectedNotificationStatus,
-  ])
+  }, [notificationsList, selectedNotificationType, selectedNotificationStatus])
   const metrics = useNotificationMetrics(filteredList, chartDate)
 
   const typeOptions = useMemo(() => {

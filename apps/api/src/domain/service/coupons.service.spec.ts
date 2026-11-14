@@ -1,5 +1,4 @@
 import { ApiError } from '@/common/api-formats/api-error'
-import { ErrorCode } from '@/exceptions/error-message/errors'
 import { PromotionErrorMessage } from '@/exceptions/error-message/promotion'
 import { Coupon } from '@/models/coupons.entity'
 import { DiscountType, RecordLogType } from '@/models/enums/'

@@ -329,8 +329,13 @@ export const getStudentTableColumns = ({
             const allStudentForms = studentData.studentForms
 
             const form = allStudentForms?.find(
-              (f: { formFieldId: string | number }) =>
-                extractFieldId(f.formFieldId) === fieldId?.toString()
+              (f: {
+                formFieldId?: string | number
+                fieldId?: string | number
+              }) =>
+                (f.formFieldId &&
+                  extractFieldId(f.formFieldId) === fieldId?.toString()) ||
+                (f.fieldId && f.fieldId.toString() === fieldId?.toString())
             )
 
             const value = form
@@ -367,8 +372,15 @@ export const getStudentTableColumns = ({
               return mergedStudents
                 .map((student: StudentEnrolmentRecord) => {
                   const form = student.studentForms?.find(
-                    (f: { formFieldId: string | number }) =>
-                      extractFieldId(f.formFieldId) === fieldId?.toString()
+                    (f: {
+                      formFieldId?: string | number
+                      fieldId?: string | number
+                    }) =>
+                      (f.formFieldId &&
+                        extractFieldId(f.formFieldId) ===
+                          fieldId?.toString()) ||
+                      (f.fieldId &&
+                        f.fieldId.toString() === fieldId?.toString())
                   )
                   return form?.formFieldValue?.toString() ?? ''
                 })
@@ -376,8 +388,13 @@ export const getStudentTableColumns = ({
             }
 
             const form = data.studentForms?.find(
-              (f: { formFieldId: string | number }) =>
-                extractFieldId(f.formFieldId) === fieldId?.toString()
+              (f: {
+                formFieldId?: string | number
+                fieldId?: string | number
+              }) =>
+                (f.formFieldId &&
+                  extractFieldId(f.formFieldId) === fieldId?.toString()) ||
+                (f.fieldId && f.fieldId.toString() === fieldId?.toString())
             )
             return form?.formFieldValue?.toString() ?? ''
           },

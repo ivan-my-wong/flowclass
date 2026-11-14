@@ -65,7 +65,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when field option already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async getCreateField() {
     const result = await this.enrollmentFormService.getCreateFieldOpt()
@@ -83,7 +83,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when create field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async createField(@Body() params: CreateFieldDto) {
@@ -102,7 +102,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when update field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateField(@Body() params: UpdateFieldDto) {
@@ -121,7 +121,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when delete field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async deleteField(@Body() params: IDDto) {
     const result = await this.enrollmentFormService.deleteField(params.id)
@@ -139,7 +139,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when change status field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async changeFieldStatus(@Body() params: ChangeFieldStatusDto) {
     const result = await this.enrollmentFormService.changeFieldStatus(params)
@@ -174,7 +174,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when field exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async getField(@Query() params: IDDto) {
     const result = await this.enrollmentFormService.getFieldDetail(params.id)
@@ -192,7 +192,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when order field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async orderField(@Body() params: ReOrderDto) {
@@ -211,7 +211,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when course exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getCourses(@Query() params: EnrollmentFormBaseDto) {
@@ -230,7 +230,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when create form success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async createForm(@Body() params: CreateFormDto) {
@@ -249,7 +249,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when create form success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async createDefaultForm(@Query('institutionId') institutionId: string) {
@@ -269,7 +269,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when update form success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateForm(@Body() params: UpdateFormDto) {
@@ -288,7 +288,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when form field success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async deleteForm(@Body() params: IDDto) {
     const result = await this.enrollmentFormService.deleteForm(params.id)
@@ -306,7 +306,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when form exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getForms(@Query() params: EnrollmentFormBaseDto) {
@@ -342,7 +342,7 @@ export class EnrollmentFormController {
   @ApiBadRequestResponse({
     description: 'This response may be when assign form success',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async assignForm(@Body() params: AssignFormForCourseDto) {
     const result = await this.enrollmentFormService.assignFormForCourse(params)

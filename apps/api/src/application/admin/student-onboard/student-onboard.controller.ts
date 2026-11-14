@@ -131,7 +131,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getListStudent(@Query() params: StudentOnbListDto): Promise<GetStudentDetailResponseDto[]> {
@@ -148,7 +148,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getListStudentByOwnUserId(
@@ -171,7 +171,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async delete(@Body() params: StudentOnbDeleteDto): Promise<User[]> {
@@ -202,7 +202,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user after create',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async create(@Body() params: CreateStudentDto) {
@@ -226,7 +226,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   async getWithCustomFieldFilter(
     @Body() params: StudentOnbFilterListDto
@@ -245,7 +245,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getStudent(
@@ -277,7 +277,7 @@ export class StudentOnbController {
   @ApiOkResponse({
     type: ApiResult,
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getStudentLessons(
@@ -297,7 +297,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when information of user after update status',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateStatus(@Body() params: UpdateStatusDto, @CurrentUser() user) {
@@ -316,7 +316,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when user teaching service already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getTeachingService(@Query() params: StudentOnbDetailtByAliasIdDto) {
@@ -334,7 +334,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when user teaching service already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getTeachingServiceOpt(@Query() params: GetTeachingServiceOptDto) {
@@ -353,7 +353,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when user teaching service already exist in our system',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getTeachingServiceOptSubscription(@Query() params: GetTeachingServiceOptDto) {
@@ -372,7 +372,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when add teaching service',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async addTeachingService(
@@ -403,7 +403,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when bulk add teaching service',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async bulkAddTeachingService(@Body() params: AddTeachingServiceDto): Promise<{ jobId: string }> {
@@ -590,7 +590,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when add extra lesson',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   // @UseGuards(RolesGuard)
   async addExtraLesson(@Body() params: CreateExtraLessonDto) {
     return this.studentOnboardService.addExtraLesson(params)
@@ -606,7 +606,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when add student memo',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   // @UseGuards(RolesGuard)
   async addStudentMemo(@Body() params: CreateAndUpdateStudentMemoDto) {
     const result = await this.studentOnboardService.addStudentMemo(params)
@@ -623,7 +623,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when add student memo',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   async editContactInfo(@Body() params: CreateAndUpdateStudentContactInfoDto) {
     const result = await this.studentOnboardService.editStudentContactInfo(params)
     return result
@@ -640,7 +640,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update student contact info',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   // @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateContactInfoV2(@Body() params: CreateOrUpdateStudentContactInfoV2Dto) {
@@ -658,7 +658,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when updating teaching service',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.ENROL_ID)
   async updateTeachingService(
@@ -683,7 +683,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when delete teaching service',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async deleteTeachingService(@Body() params: DeleteTeachingServiceDto) {
@@ -702,7 +702,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when assign coupon to user ',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getCoupons(@Query() params: StudentCouponDto) {
@@ -721,7 +721,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update enroll course',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateEnrollCourse(@Body() params: UpdateEnrollCourseDto) {
@@ -740,7 +740,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when class lesson exist ',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async getStudentChangeLesson(@Query() params: StudentChangeLessonOptDto) {
@@ -778,7 +778,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update student lesson',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async changeStudentLesson(@Body() params: StudentChangeLessonDto, @CurrentUser() user) {
@@ -797,7 +797,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update student lesson attendance',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   // @UseGuards(RolesGuard)
   // @RequireParams(RequireParam.INSTITUTION_ID)
   async updateLessonAttendance(@Body() params: UpdateLessonAttendanceDto) {
@@ -816,7 +816,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update student lesson',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   async deleteStudentLesson(@Param('id', new ParseIntPipe()) id: number) {
     const result = await this.studentOnboardService.deleteSingleStudentLesson(id)
 
@@ -833,7 +833,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when get student Enrollment',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async studentEnrollment(@Query() params: StudentFormDto) {
@@ -851,7 +851,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when update student enrollment',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async updateStudentEnrollment(
@@ -1031,7 +1031,7 @@ export class StudentOnbController {
   @ApiBadRequestResponse({
     description: 'This response may be when export student record',
   })
-  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR)
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
   @UseGuards(RolesGuard)
   @RequireParams(RequireParam.INSTITUTION_ID)
   async export(@Body() body: ExportStuDto) {
@@ -1045,6 +1045,8 @@ export class StudentOnbController {
     summary: 'This api for student use to add fields to student record',
   })
   @ApiBody({ type: AddFieldsToStudentRecordDto })
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
+  @UseGuards(RolesGuard)
   @RequireParams(RequireParam.USER_ID, RequireParam.INSTITUTION_ID)
   addFieldsToStudentRecord(
     @Body()
@@ -1069,6 +1071,8 @@ export class StudentOnbController {
     summary: 'This api for deleting a single field from a student record',
   })
   @ApiBody({ type: DeleteFieldFromStudentRecordDto })
+  @Roles(Role.MASTER_ADMIN, Role.SITE_MANAGER, Role.INSTITUTION_MANAGER, Role.INSTRUCTOR, Role.OPERATOR)
+  @UseGuards(RolesGuard)
   @RequireParams(RequireParam.USER_ID, RequireParam.INSTITUTION_ID)
   async deleteFieldFromStudentRecord(
     @Body()

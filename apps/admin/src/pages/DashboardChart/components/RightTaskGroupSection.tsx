@@ -482,14 +482,14 @@ const RightTaskGroupSection = ({
             >
               <TaskItem
                 title={t('whatsappSettings.twilioApiKey')}
-                link="/integrations/whatsapp"
+                link="/custom-messages"
                 current={tasks.checkWhatsappSetting}
                 target={1}
                 key={t('whatsappSettings.twilioApiKey')}
               />
               <TaskItem
                 title={t('whatsappSettings.testSendWhatsapp')}
-                link="/integrations/whatsapp"
+                link="/custom-messages"
                 current={tasks.checkTestSendWhatsapp}
                 target={1}
                 key={t('whatsappSettings.testSendWhatsapp')}

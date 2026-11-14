@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { Controller, UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -54,6 +54,12 @@ const FormFields = ({
   const value = idToValueMap[customFieldId]
   const fieldName = customFieldId.toString()
 
+  useEffect(() => {
+    if (value !== undefined && value !== null) {
+      setValue(fieldName, value)
+    }
+  }, [value, fieldName, setValue])
+
   const reg = register(
     fieldName,
     customField.isRequire
@@ -78,6 +84,7 @@ const FormFields = ({
                 {reqSign}
               </LabelForText>
               <TextInput
+                key={`${fieldName}-${value ?? ''}`}
                 className="raw-input"
                 type="text"
                 dataTestId={textFieldDataTestId}
@@ -98,7 +105,13 @@ const FormFields = ({
                 {customField.question}
                 {reqSign}
               </LabelForText>
-              <TextArea disabled={disabled} rows={5} {...reg} />
+              <TextArea
+                key={`${fieldName}-${value ?? ''}`}
+                disabled={disabled}
+                rows={5}
+                defaultValue={value as string}
+                {...reg}
+              />
             </TextField>
           </>
         )
@@ -111,6 +124,7 @@ const FormFields = ({
                 {reqSign}
               </LabelForText>
               <TextInput
+                key={`${fieldName}-${value ?? ''}`}
                 className="raw-input"
                 dataTestId={textFieldDataTestId}
                 type="number"
@@ -319,11 +333,12 @@ const FormFields = ({
               </LabelForText>
               <TextInput
                 id={fieldName}
+                key={`${fieldName}-${value ?? ''}`}
                 className="raw-input"
                 type="text"
                 dataTestId={textFieldDataTestId}
                 disabled={disabled}
-                defaultValue={getValues(fieldName)}
+                defaultValue={(value as string) || getValues(fieldName)}
                 isError={!!errors[fieldName]?.message}
                 helperText={errors[fieldName]?.message as string}
                 {...reg}

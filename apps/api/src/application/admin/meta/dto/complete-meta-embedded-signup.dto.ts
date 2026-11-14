@@ -19,10 +19,10 @@ export class CompleteMetaEmbeddedSignupDto {
   @IsNotEmpty()
   authorizationCode: string
 
-  @ApiProperty({ description: 'WhatsApp Business Account ID returned in session info' })
+  @ApiPropertyOptional({ description: 'WhatsApp Business Account ID returned in session info' })
   @IsString()
-  @IsNotEmpty()
-  wabaId: string
+  @IsOptional()
+  wabaId?: string
 
   @ApiPropertyOptional({ description: 'Business Portfolio ID returned in session info' })
   @IsString()

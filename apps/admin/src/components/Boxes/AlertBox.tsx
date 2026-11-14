@@ -16,6 +16,7 @@ type AlertBoxProps = {
   content: DefaultTFuncReturn
   actionText?: DefaultTFuncReturn | string
   actionLink?: React.ReactNode
+  onActionClick?: () => void
   useShadow?: boolean
   status?: 'info' | 'warning' | 'success'
 } & ComponentProps<typeof StyledText>
@@ -46,6 +47,7 @@ const AlertBox: React.FC<AlertBoxProps> = ({
   content,
   actionText = '',
   actionLink = '',
+  onActionClick,
   useShadow = false,
   status = 'info',
   ...props
@@ -53,6 +55,20 @@ const AlertBox: React.FC<AlertBoxProps> = ({
   const navigate = useNavigate()
 
   const { borderColor, textColor } = STATUS_COLORS[status]
+
+  const handleAction = () => {
+    if (onActionClick) {
+      onActionClick()
+      return
+    }
+    if (typeof actionLink === 'string' && actionLink !== '') {
+      if (actionLink.startsWith('http')) {
+        window.open(actionLink, '_blank')
+      } else {
+        navigate(actionLink)
+      }
+    }
+  }
 
   return (
     <Box
@@ -84,17 +100,13 @@ const AlertBox: React.FC<AlertBoxProps> = ({
           </Text>
         </Box>
       </div>
-      {actionLink !== '' && typeof actionLink === 'string' ? (
-        <ActionLink
-          onClick={() => {
-            if (actionLink.startsWith('http')) {
-              window.open(actionLink, '_blank')
-            } else {
-              navigate(actionLink)
-            }
-          }}
-          className={textColor}
-        >
+      {actionText !== '' || onActionClick ? (
+        <ActionLink onClick={handleAction} className={textColor}>
+          <Text {...props}>{actionText}</Text>
+          <FaChevronRight />
+        </ActionLink>
+      ) : actionLink !== '' && typeof actionLink === 'string' ? (
+        <ActionLink onClick={handleAction} className={textColor}>
           <Text {...props}>{actionText}</Text>
           <FaChevronRight />
         </ActionLink>

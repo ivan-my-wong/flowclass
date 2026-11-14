@@ -146,4 +146,3 @@ export const resendNotificationLogs = async ({
   })
   return res?.data?.data
 }
-

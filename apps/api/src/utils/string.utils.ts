@@ -225,12 +225,17 @@ export const transformPhone = (phone: string): string => {
   return phone.toString().trim().replace(/\+/g, '')
 }
 
-export const getNumberIdFromFieldId = (fieldId: string): number => {
-  if (fieldId && fieldId.includes('.') && !isNaN(Number(fieldId.split('.')[2]))) {
-    return Number(fieldId.split('.')[2])
-  }
+export const getNumberIdFromFieldId = (fieldId: string | number): number => {
   if (typeof fieldId === 'number') {
     return fieldId
+  }
+  if (typeof fieldId === 'string') {
+    if (fieldId.includes('.') && !isNaN(Number(fieldId.split('.')[2]))) {
+      return Number(fieldId.split('.')[2])
+    }
+    if (fieldId.trim() !== '' && !isNaN(Number(fieldId))) {
+      return Number(fieldId)
+    }
   }
   return null
 }

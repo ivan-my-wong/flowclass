@@ -378,17 +378,6 @@ const menuItems: MenuItem[] = [
   },
 
   {
-    label: 'integrations',
-    icon: LuLink,
-    path: '/integrations',
-    permissions: [
-      UserRole.MasterAdmin,
-      UserRole.SiteAdmin,
-      UserRole.SchoolAdmin,
-    ],
-  },
-
-  {
     label: 'featureEnable',
     icon: LuGitCompare,
     path: '/feature-enable',

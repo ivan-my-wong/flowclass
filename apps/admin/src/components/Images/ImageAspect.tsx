@@ -50,39 +50,66 @@ const ImageAspect = forwardRef<HTMLImageElement, ImageAspectProps>(
     },
     ref
   ): React.ReactElement => {
-    const [loading, setLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
+    const [imageSrc, setImageSrc] = useState<string>('')
+
     const handleImageError = (
       event: React.SyntheticEvent<HTMLImageElement, Event>
     ) => {
       const img = event.currentTarget
-      img.src = imageFailed
-      setLoading(false)
-    }
-
-    const [imageSrc, setImageSrc] = useState<string>('')
-
-    const getImageSrc = async () => {
-      if (!src) return
-      if (!s3) {
-        setImageSrc(src)
-        setLoading(false)
-        return
+      if (img.src !== imageFailed) {
+        img.src = imageFailed
       }
-      if (s3 === 'public') {
-        setImageSrc(getS3FileUrl(src))
-      } else {
-        setImageSrc(await getS3PrivateFileUrl(src))
-      }
-
-      setLoading(true)
+      setIsLoading(false)
     }
 
     useEffect(() => {
+      let isCancelled = false
+
       const fetchImageSrc = async () => {
-        await getImageSrc()
+        if (!src) {
+          setImageSrc('')
+          setIsLoading(false)
+          return
+        }
+
+        setIsLoading(true)
+
+        try {
+          if (
+            !s3 ||
+            src.startsWith('http://') ||
+            src.startsWith('https://') ||
+            src.startsWith('data:') ||
+            src.startsWith('blob:')
+          ) {
+            if (!isCancelled) {
+              setImageSrc(src)
+            }
+          } else if (s3 === 'public') {
+            if (!isCancelled) {
+              setImageSrc(getS3FileUrl(src))
+            }
+          } else {
+            const url = await getS3PrivateFileUrl(src)
+            if (!isCancelled) {
+              setImageSrc(url)
+            }
+          }
+        } catch {
+          if (!isCancelled) {
+            setImageSrc(imageFailed)
+            setIsLoading(false)
+          }
+        }
       }
+
       fetchImageSrc()
-    }, [src, s3, imageSrc])
+
+      return () => {
+        isCancelled = true
+      }
+    }, [src, s3])
 
     return (
       <Box
@@ -95,7 +122,7 @@ const ImageAspect = forwardRef<HTMLImageElement, ImageAspectProps>(
         }}
       >
         <Root ratio={ratio ?? 16 / 9}>
-          {loading && (
+          {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-6 h-6 border-4 border-gray-300 border-t-primary rounded-full animate-spin" />
             </div>
@@ -103,8 +130,8 @@ const ImageAspect = forwardRef<HTMLImageElement, ImageAspectProps>(
           <Img
             src={imageSrc}
             onError={handleImageError}
-            onLoad={() => setLoading(false)}
-            style={{ display: loading ? 'none' : 'block' }}
+            onLoad={() => setIsLoading(false)}
+            style={{ display: isLoading ? 'none' : 'block' }}
             alt={alt}
             {...ref}
             {...props}
