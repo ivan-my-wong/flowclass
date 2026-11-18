@@ -126,6 +126,9 @@ export const PaymentReceiptStatusCell = ({
     return (
       <Box justify="flex-start">
         {renderPaymentPopup({
+          title: uploadedEvidence
+            ? (t('student:paymentReceipt') as string)
+            : t('student:paymentProof.paymentProofWithoutReceipt'),
           description: t('student:paymentProof.approvedDesc') as string,
           buttonText: t('student:paymentProof.approved'),
           isDisabled: false,
@@ -144,7 +147,7 @@ export const PaymentReceiptStatusCell = ({
       <Box justify="flex-start">
         {renderPaymentPopup({
           title: uploadedEvidence
-            ? undefined
+            ? (t('student:paymentReceipt') as string)
             : t('student:paymentProof.paymentProofWithoutReceipt'),
           buttonText: statusText,
           actionType: 'reject',
@@ -176,7 +179,9 @@ export const PaymentReceiptStatusCell = ({
     return (
       <Box css={{ paddingTop: '$1' }} justify="flex-start">
         {renderPaymentPopup({
-          title: t('student:paymentProof.paymentProofWithoutReceipt'),
+          title: uploadedEvidence
+            ? (t('student:paymentReceipt') as string)
+            : t('student:paymentProof.paymentProofWithoutReceipt'),
           buttonText: statusText,
           variant: 'link',
         })}

@@ -156,7 +156,7 @@ export const PaymentEvidenceReceiptPopup: React.FC<
   const isLoading = isLoadingConfirm || isLoadingReject || isLoadingReset
 
   const commonProps = {
-    title: title || 'Payment Receipt',
+    title: title || (t('student:paymentReceipt') as string) || 'Payment Receipt',
     imgUrl: singlePaymentEvidence ? singlePaymentEvidence.image : undefined,
     trigger: typeof trigger === 'function' ? trigger(isLoading) : trigger,
     objectFit: 'contain' as const,

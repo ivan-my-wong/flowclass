@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { FaSearchMinus, FaSearchPlus } from 'react-icons/fa'
 
 import ImageAspect from '@/components/Images/ImageAspect'
+import PdfViewer, { isPdfFile } from '@/components/Images/PdfViewer'
 import { Button } from '@/components/ui/Button'
 import ModalDialog from '@/components/ui/ModalDialog'
 import { cn } from '@/utils/cn'
@@ -70,6 +71,18 @@ const ZoomableImage = ({
         alt={alt}
         ratio={ratio}
         objectFit={objectFit}
+      />
+    )
+  }
+
+  if (isPdfFile(src)) {
+    return (
+      <PdfViewer
+        src={src}
+        s3={resolvedS3}
+        title={alt}
+        width={width}
+        className={className}
       />
     )
   }

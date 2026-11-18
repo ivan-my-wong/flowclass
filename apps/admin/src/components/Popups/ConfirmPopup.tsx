@@ -7,6 +7,7 @@ import ModalDialog from '@/components/ui/ModalDialog'
 import { DataTestId } from '@/types/common'
 
 import { useResponsive } from '../../hooks/useResponsive'
+import PdfViewer, { isPdfFile } from '../Images/PdfViewer'
 import ZoomableImage from '../Images/ZoomableImage'
 import { Button } from '../ui/Button'
 
@@ -97,17 +98,25 @@ export const ConfirmPopup: React.FC<ConfirmPopupProps> = ({
         }
       >
         <div className="box-col-full">
-          {imgUrl && (
-            <ZoomableImage
-              src={imgUrl}
-              alt={title as string}
-              s3="private"
-              width={isDesktop ? '45rem' : '100%'}
-              objectFit={objectFit}
-              zoomInAriaLabel={t('student:paymentProof.zoomIn') as string}
-              zoomOutAriaLabel={t('student:paymentProof.zoomOut') as string}
-            />
-          )}
+          {imgUrl &&
+            (isPdfFile(imgUrl) ? (
+              <PdfViewer
+                src={imgUrl}
+                s3="private"
+                title={title as string}
+                width={isDesktop ? '45rem' : '100%'}
+              />
+            ) : (
+              <ZoomableImage
+                src={imgUrl}
+                alt={title as string}
+                s3="private"
+                width={isDesktop ? '45rem' : '100%'}
+                objectFit={objectFit}
+                zoomInAriaLabel={t('student:paymentProof.zoomIn') as string}
+                zoomOutAriaLabel={t('student:paymentProof.zoomOut') as string}
+              />
+            ))}
           <div className="text-[15px] leading-normal text-slate-500">
             {description}
           </div>

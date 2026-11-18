@@ -528,7 +528,9 @@
     "stripe": "Stripe",
     "userAliasNotFound": "User alias not found",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "openPdfInNewTab": "Open PDF in new tab",
+    "pdfLoadFailed": "Unable to load PDF"
   },
   "paymentReceipt": "Payment Receipt",
   "paymentStatus": {

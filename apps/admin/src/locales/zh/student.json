@@ -488,7 +488,9 @@
     "stripe": "Stripe",
     "userAliasNotFound": "找不到用戶別名",
     "zoomIn": "放大",
-    "zoomOut": "縮小"
+    "zoomOut": "縮小",
+    "openPdfInNewTab": "在新分頁開啟 PDF",
+    "pdfLoadFailed": "無法載入 PDF"
   },
   "paymentReceipt": "付款收據",
   "paymentStatus": {
