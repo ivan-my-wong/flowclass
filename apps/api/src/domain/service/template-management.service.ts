@@ -21,7 +21,7 @@ import { User } from '@/models/user.entity'
 import { Injectable, Logger } from '@nestjs/common'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import * as dayjs from 'dayjs'
-import { EmailParams, Recipient, Sender } from 'mailersend'
+import { EmailParams, Recipient, Sender } from '@/models/custom-types/email-params'
 import { EmailService } from '../external/email.service'
 
 @Injectable()

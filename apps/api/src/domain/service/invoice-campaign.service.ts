@@ -36,7 +36,7 @@ import * as timezone from 'dayjs/plugin/timezone'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
-import { Sender } from 'mailersend'
+import { Sender } from '@/models/custom-types/email-params'
 
 import {
   MetaRef,

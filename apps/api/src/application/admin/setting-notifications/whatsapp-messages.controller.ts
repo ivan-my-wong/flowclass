@@ -7,7 +7,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger'
-import { APIResponse } from 'mailersend/lib/services/request.service'
+import { APIResponse } from '@/models/custom-types/email-params'
 
 import {
   AddLessonEmailDTO,

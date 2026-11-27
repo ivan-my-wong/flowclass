@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common'
-import { EmailParams, Recipient, Sender } from 'mailersend'
+import { EmailParams, Recipient, Sender } from '@/models/custom-types/email-params'
 
 import { SubmitQuoteDto } from '@/application/student/pricing-page/dto/submit-quote.dto'
 

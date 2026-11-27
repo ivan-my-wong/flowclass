@@ -1,9 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import * as Handlebars from 'handlebars'
 import parsePhoneNumber from 'libphonenumber-js'
-import { EmailParams, Recipient, Sender } from 'mailersend'
-import { Personalization, Variable } from 'mailersend/lib/modules/Email.module'
-import { APIResponse } from 'mailersend/lib/services/request.service'
+import {
+  APIResponse,
+  EmailParams,
+  Personalization,
+  Recipient,
+  Sender,
+  Variable,
+} from '@/models/custom-types/email-params'
 import * as nodemailer from 'nodemailer'
 import * as QRCode from 'qrcode'
 import { ILike, In } from 'typeorm'
@@ -712,7 +717,6 @@ export class EmailService {
       courseEmailSettings?.emailTitle?.trim?.() ||
       `You are now enrolled in ${courseName} by ${institutionName}`
 
-    const hasCustom = this.hasCustomEmailTemplate(course)
     const hasQrCode = await this.isQRCodeModuleEnabled(enrollCourse.courseId)
     const effectiveEmail = userAlias?.email || recipientUser.email || payload.emailAddress
 
@@ -726,128 +730,7 @@ export class EmailService {
       participantId: enrollCourse.userId,
     })
 
-    let emailPayload: any
-
-    if (hasCustom) {
-      const personalization = [
-        {
-          email: effectiveEmail,
-          substitutions: this.convertValuesToString([
-            {
-              var: 'price',
-              value: price,
-            },
-            {
-              var: 'remark',
-              value: remark,
-            },
-            {
-              var: 'enrolId',
-              value: enrolId,
-            },
-            {
-              var: 'location',
-              value: location,
-            },
-            {
-              var: 'password',
-              value: password,
-            },
-            {
-              var: 'className',
-              value: className?.replace(/\n/g, '<br />'),
-            },
-            {
-              var: 'adminEmail',
-              value: adminEmail,
-            },
-            {
-              var: 'adminPhone',
-              value: parsePhoneNumber(`+${adminPhone}`)?.formatInternational() ?? '',
-            },
-            {
-              var: 'courseName',
-              value: courseName,
-            },
-            {
-              var: 'studentEmail',
-              value: effectiveEmail,
-            },
-            {
-              var: 'studentName',
-              value: studentName,
-            },
-            {
-              var: 'studentPhone',
-              value: recipientUser.phoneNumber || 'No phone number',
-            },
-            {
-              var: 'classDateTime',
-              value: classDateTime?.replace(/\n/g, '<br />'),
-            },
-            {
-              var: 'paymentMethod',
-              value: paymentMethod,
-            },
-            {
-              var: 'paymentStatus',
-              value: paymentStatus,
-            },
-            {
-              var: 'transactionId',
-              value: transactionId,
-            },
-            {
-              var: 'institutionName',
-              value: institutionName,
-            },
-            {
-              var: 'courseName',
-              value: courseName,
-            },
-            {
-              var: 'institutionName',
-              value: institutionName,
-            },
-            {
-              var: 'timeZone',
-              value: timeZone,
-            },
-            {
-              var: 'successPaymentLink',
-              value: successPaymentLink,
-            },
-          ]),
-        },
-      ]
-
-      const advancePersonalization: Personalization[] = [
-        {
-          email: effectiveEmail,
-          data: {
-            schoolLogo: await this.checkDisplayEmailLogo(institutionId),
-            hasQrCode,
-            attachments: attachments.map((d) => d.id),
-          },
-        },
-      ]
-
-      emailPayload = {
-        emailSubject,
-        emailAddress: effectiveEmail,
-        recipientUserId: recipientUser.id,
-        recipientName: recipientUser.studentName,
-        templateId: courseEmailSettings?.emailId || emailTemplates.CLASS_STUDENT_CONFIRMATION,
-        personalization,
-        advancePersonalization,
-        notificationType: NotificationType.ENROLLED_IN_COURSE,
-        institutionId,
-        institutionName,
-        siteId,
-        attachments,
-      }
-    } else {
-      const template = Handlebars.compile(baseEmailLayout)
+    const template = Handlebars.compile(baseEmailLayout)
       const schoolLogo = await this.checkDisplayEmailLogo(institutionId)
 
       const formattedClassName = className?.replace(/\n/g, '<br />')
@@ -1019,18 +902,17 @@ export class EmailService {
         currentYear: new Date().getFullYear(),
       })
 
-      emailPayload = {
-        emailSubject,
-        emailAddress: effectiveEmail,
-        recipientUserId: recipientUser.id,
-        recipientName: recipientUser.studentName,
-        html,
-        notificationType: NotificationType.ENROLLED_IN_COURSE,
-        institutionId,
-        institutionName,
-        siteId,
-        attachments,
-      }
+    const emailPayload = {
+      emailSubject,
+      emailAddress: effectiveEmail,
+      recipientUserId: recipientUser.id,
+      recipientName: recipientUser.studentName,
+      html,
+      notificationType: NotificationType.ENROLLED_IN_COURSE,
+      institutionId,
+      institutionName,
+      siteId,
+      attachments,
     }
 
     await this.sendEmail({
@@ -2465,12 +2347,30 @@ export class EmailService {
     ]
 
     const emailSubject = 'Please verify your email for Flowclass'
+
+    const template = Handlebars.compile(baseEmailLayout)
+    const body = `<p>Hello ${firstName || ''},</p>
+<p>Thank you for signing up with Flowclass. Please click the button below to verify your email address and activate your account.</p>`
+
+    const html = template({
+      subject: emailSubject,
+      title: 'Verify Your Email',
+      subtitle: 'ACCOUNT VERIFICATION',
+      subtitleColor: '#4f46e5',
+      headerAccent: 'linear-gradient(90deg, #4f46e5, #7c3aed)',
+      body,
+      ctaText: 'Verify Email',
+      ctaUrl: verificationLink,
+      adminEmail: 'info@flowclass.io',
+      currentYear: new Date().getFullYear(),
+    })
+
     const emailParams = new EmailParams()
       .setFrom(this.defaultSentFrom)
       .setTo(recipients)
       .setReplyTo(this.defaultSentFrom)
       .setSubject(emailSubject)
-      .setTemplateId('x2p034785w9lzdrn')
+      .setHtml(html)
       .setTags([`Phone: ${parsedPhoneNumber}`])
       .setVariables(personalization)
 
@@ -3152,114 +3052,7 @@ export class EmailService {
       courseEmailSettings?.emailTitle?.trim?.() ||
       `You have applied for ${payload.courseName}. Please upload your payment receipt`
 
-    const hasCustom = this.hasCustomEmailTemplate(params.course)
-    let emailPayload: any
-
-    if (hasCustom) {
-      const personalization = [
-        {
-          email: payload.emailAddress,
-          substitutions: this.convertValuesToString([
-            {
-              var: 'studentName',
-              value: payload.studentName,
-            },
-            {
-              var: 'price',
-              value: payload.price,
-            },
-            {
-              var: 'enrolId',
-              value: payload.enrolId,
-            },
-            {
-              var: 'courseName',
-              value: payload.courseName,
-            },
-            {
-              var: 'className',
-              value: payload.className?.replace(/\n/g, '<br />'),
-            },
-            {
-              var: 'classDateTime',
-              value: payload.classDateTime?.replace(/\n/g, '<br />'),
-            },
-            {
-              var: 'location',
-              value: payload.location,
-            },
-            {
-              var: 'instructor',
-              value: payload.instructor,
-            },
-            {
-              var: 'studentEmail',
-              value: removeEmailPlusPart(payload.studentEmail),
-            },
-            {
-              var: 'studentPhone',
-              value: parsePhoneNumber(`+${payload.studentPhone}`)?.formatInternational() ?? '',
-            },
-            {
-              var: 'remark',
-              value: payload.remark,
-            },
-            {
-              var: 'timeZone',
-              value: payload.timeZone,
-            },
-            {
-              var: 'institutionName',
-              value: payload.institutionName,
-            },
-            {
-              var: 'uploadReceiptLink',
-              value: payload.paymentReceiptUploadLink,
-            },
-            {
-              var: 'adminEmail',
-              value: payload.adminEmail,
-            },
-            {
-              var: 'adminPhone',
-              value: parsePhoneNumber(`+${payload.adminPhone}`)?.formatInternational() ?? '',
-            },
-            {
-              var: 'paymentStatus',
-              value: payload.paymentStatus,
-            },
-            {
-              var: 'transactionId',
-              value: payload.transactionId,
-            },
-          ]),
-        },
-      ]
-      const advancePersonalization: Personalization[] = [
-        {
-          email: payload.emailAddress,
-          data: {
-            schoolLogo: await this.checkDisplayEmailLogo(params.institutionId),
-            enrollmentForm: payload.enrollmentForm,
-          },
-        },
-      ]
-
-      emailPayload = {
-        emailSubject,
-        emailAddress: payload.emailAddress,
-        recipientUserId,
-        recipientName: payload.studentName,
-        templateId: courseEmailSettings.emailId,
-        institutionName: payload.institutionName,
-        personalization,
-        advancePersonalization,
-        notificationType: NotificationType.APPLIED_FOR_COURSE,
-        institutionId: params.institutionId,
-        siteId: params.site.id,
-      }
-    } else {
-      const template = Handlebars.compile(baseEmailLayout)
+    const template = Handlebars.compile(baseEmailLayout)
 
       const schoolLogo = await this.checkDisplayEmailLogo(params.institutionId)
 
@@ -3432,17 +3225,16 @@ export class EmailService {
         currentYear: new Date().getFullYear(),
       })
 
-      emailPayload = {
-        emailSubject,
-        emailAddress: payload.emailAddress,
-        recipientUserId,
-        recipientName: payload.studentName,
-        html,
-        institutionName: payload.institutionName,
-        notificationType: NotificationType.APPLIED_FOR_COURSE,
-        institutionId: params.institutionId,
-        siteId: params.site.id,
-      }
+    const emailPayload = {
+      emailSubject,
+      emailAddress: payload.emailAddress,
+      recipientUserId,
+      recipientName: payload.studentName,
+      html,
+      institutionName: payload.institutionName,
+      notificationType: NotificationType.APPLIED_FOR_COURSE,
+      institutionId: params.institutionId,
+      siteId: params.site.id,
     }
     return await this.sendEmail({
       emailPayload,
@@ -3927,6 +3719,10 @@ export class EmailService {
     await this.notificationRecordRepository.save(log)
   }
 
+  public async sendNodemailerEmail(emailParams: EmailParams, htmlContent?: string) {
+    return this.sendMailerSendEmail(emailParams, htmlContent)
+  }
+
   public async sendMailerSendEmail(emailParams: EmailParams, htmlContent?: string) {
     const from = (emailParams as any).from
     const to = (emailParams as any).to as any[]
@@ -4370,12 +4166,50 @@ export class EmailService {
         ]),
       },
     ]
+    const emailSubject = `Institution ${institutionName} request ${aiCreditDeposit} more AI attempts`
+
+    const template = Handlebars.compile(baseEmailLayout)
+    const body = `<p>Institution <strong>${institutionName}</strong> has requested <strong>${aiCreditDeposit}</strong> more AI attempts.</p>`
+    const additionalContent = `
+<div class="section-title">Request Details</div>
+<div class="info-card">
+    <div class="info-row">
+        <div class="info-label">Institution</div>
+        <div class="info-value" style="font-weight: 600;">${institutionName}</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">Institution ID</div>
+        <div class="info-value">#${institutionId}</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">Site ID</div>
+        <div class="info-value">#${siteId}</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">Requested AI Attempts</div>
+        <div class="info-value" style="font-weight: 700; color: #4f46e5;">+${aiCreditDeposit}</div>
+    </div>
+</div>`
+
+    const html = template({
+      subject: emailSubject,
+      title: 'AI Credit Request',
+      subtitle: 'INTERNAL REQUEST',
+      subtitleColor: '#6366f1',
+      headerAccent: 'linear-gradient(90deg, #6366f1, #8b5cf6)',
+      institutionName,
+      body,
+      additionalContent,
+      adminEmail: 'info@flowclass.io',
+      currentYear: new Date().getFullYear(),
+    })
+
     const emailParams = new EmailParams()
       .setFrom(this.defaultSentFrom)
       .setTo(recipients)
       .setReplyTo(this.defaultSentFrom)
-      .setSubject(`Institution ${institutionName} request ${aiCreditDeposit} more AI attempts`)
-      .setTemplateId('k68zxl2pp6e4j905')
+      .setSubject(emailSubject)
+      .setHtml(html)
       .setVariables(personalization)
 
     return await this.sendMailerSendEmail(emailParams)
@@ -4487,12 +4321,55 @@ export class EmailService {
         ]),
       },
     ]
+    const schoolLogo = institutionId ? await this.checkDisplayEmailLogo(institutionId) : undefined
+    const template = Handlebars.compile(baseEmailLayout)
+    const body = `<p>Hello ${studentName || ''},</p>
+<p>An inquiry regarding <strong>${courseName}</strong> has been received:</p>`
+
+    const additionalContent = `
+<div class="section-title">Question / Inquiry</div>
+<div class="info-card">
+    <div class="info-row">
+        <div class="info-label">Course</div>
+        <div class="info-value" style="font-weight: 600;">${courseName}</div>
+    </div>
+    ${
+      className
+        ? `
+    <div class="info-row">
+        <div class="info-label">Class</div>
+        <div class="info-value">${className}</div>
+    </div>`
+        : ''
+    }
+    <div class="info-row">
+        <div class="info-label">Question</div>
+        <div class="info-value">${question}</div>
+    </div>
+</div>`
+
+    const html = template({
+      subject: emailSubject,
+      title: 'Course Question',
+      subtitle: 'INQUIRY',
+      subtitleColor: '#3b82f6',
+      headerAccent: 'linear-gradient(90deg, #3b82f6, #06b6d4)',
+      schoolLogo,
+      studentName,
+      institutionName: institution.name,
+      body,
+      additionalContent,
+      adminEmail: userAdmin?.email || institution.email || 'info@flowclass.io',
+      adminPhone: institution.phone,
+      currentYear: new Date().getFullYear(),
+    })
+
     const emailParams = new EmailParams()
       .setFrom(this.defaultSentFrom)
       .setTo(recipients)
       .setReplyTo(this.defaultSentFrom)
       .setSubject(emailSubject)
-      .setTemplateId('jy7zpl9wvj545vx6')
+      .setHtml(html)
       .setVariables(personalization)
 
     return await this.sendMailerSendEmail(emailParams)
@@ -4539,12 +4416,62 @@ export class EmailService {
         ]),
       },
     ]
+
+    const template = Handlebars.compile(baseEmailLayout)
+    const isApproved = status === RequestTimeChangeStatus.APPROVED
+    const body = `<p>Hello ${studentName || ''},</p>
+<p>Your request to change lesson time for <strong>${payload.courseName}</strong> has been <strong>${status}</strong>.</p>`
+
+    const additionalContent = `
+<div class="section-title">Schedule Details</div>
+<div class="info-card">
+    <div class="info-row">
+        <div class="info-label">Course</div>
+        <div class="info-value" style="font-weight: 600;">${payload.courseName}</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">Status</div>
+        <div class="info-value" style="font-weight: 700; color: ${
+          isApproved ? '#10b981' : '#ef4444'
+        };">${status}</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">Original Date & Time</div>
+        <div class="info-value">${payload.originalClassDateTime}</div>
+    </div>
+    ${
+      isApproved && payload.newClassDateTime
+        ? `
+    <div class="info-row">
+        <div class="info-label" style="color: #2563eb;">New Date & Time</div>
+        <div class="info-value" style="font-weight: 700; color: #1d4ed8;">${payload.newClassDateTime}</div>
+    </div>`
+        : ''
+    }
+</div>`
+
+    const html = template({
+      subject: emailSubject,
+      title: `Lesson Reschedule ${status}`,
+      subtitle: 'SCHEDULE UPDATE',
+      subtitleColor: isApproved ? '#10b981' : '#ef4444',
+      headerAccent: isApproved
+        ? 'linear-gradient(90deg, #10b981, #3b82f6)'
+        : 'linear-gradient(90deg, #ef4444, #f97316)',
+      studentName,
+      institutionName: payload.institutionName,
+      body,
+      additionalContent,
+      adminEmail: payload.adminEmail || 'info@flowclass.io',
+      currentYear: new Date().getFullYear(),
+    })
+
     const emailParams = new EmailParams()
       .setFrom(this.defaultSentFrom)
       .setTo(recipients)
       .setReplyTo(this.defaultSentFrom)
       .setSubject(emailSubject)
-      .setTemplateId('jy7zpl9wpr345vx6')
+      .setHtml(html)
       .setVariables(personalization)
 
     return await this.sendMailerSendEmail(emailParams)
@@ -4580,12 +4507,36 @@ export class EmailService {
         ]),
       },
     ]
+
+    const template = Handlebars.compile(baseEmailLayout)
+    const emailSubject = `New materials uploaded to ${courseName}`
+    const body = `<p>Hello ${studentName || ''},</p>
+<p>New materials have been uploaded for <strong>${courseName}</strong>${
+      className ? ` (${className})` : ''
+    } at <strong>${institutionName}</strong>.</p>
+<p>You can access the uploaded materials by clicking the button below.</p>`
+
+    const html = template({
+      subject: emailSubject,
+      title: 'New Class Materials',
+      subtitle: 'COURSE UPDATE',
+      subtitleColor: '#3b82f6',
+      headerAccent: 'linear-gradient(90deg, #3b82f6, #06b6d4)',
+      studentName,
+      institutionName,
+      body,
+      ctaText: 'View Materials',
+      ctaUrl: siteLink,
+      adminEmail: 'info@flowclass.io',
+      currentYear: new Date().getFullYear(),
+    })
+
     const emailParams = new EmailParams()
       .setFrom(this.defaultSentFrom)
       .setTo(recipients)
       .setReplyTo(this.defaultSentFrom)
-      .setSubject(`New materials uploaded to ${courseName}`)
-      .setTemplateId('jy7zpl9xxvpl5vx6')
+      .setSubject(emailSubject)
+      .setHtml(html)
       .setVariables(personalization)
 
     return await this.sendMailerSendEmail(emailParams)
@@ -4606,8 +4557,7 @@ export class EmailService {
   private hasCustomEmailTemplate(
     course: { emailSettings?: EmailSettings } | null | undefined
   ): boolean {
-    const emailSettings = this.getEmailSettingsForCourse(course)
-    return !!emailSettings.emailId
+    return false
   }
 
   public async resendNotificationRecord(record: NotificationRecord): Promise<NotificationRecord> {

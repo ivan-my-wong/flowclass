@@ -1,6 +1,96 @@
-import { Attachment } from 'mailersend'
-import { Personalization, Variable } from 'mailersend/lib/modules/Email.module'
 import { Mixin } from 'ts-mixer'
+
+export interface Attachment {
+  content: string
+  filename: string
+  disposition?: string
+  contentType?: string
+}
+
+export interface Variable {
+  email: string
+  substitutions: { var: string; value: any }[]
+}
+
+export interface Personalization {
+  email: string
+  data: Record<string, any>
+}
+
+export interface APIResponse {
+  statusCode: number
+  headers?: any
+  body?: any
+  messageId?: string
+  message?: string
+}
+
+export class Recipient {
+  constructor(public email: string, public name?: string) {}
+}
+
+export class Sender {
+  constructor(public email: string, public name?: string) {}
+}
+
+export class EmailParams {
+  from?: { email: string; name?: string }
+  to?: { email: string; name?: string }[]
+  reply_to?: { email: string; name?: string }
+  subject?: string
+  html?: string
+  text?: string
+  attachments?: any[]
+  template_id?: string
+  variables?: any
+  personalization?: any
+  tags?: string[]
+
+  setFrom(from: any) {
+    this.from = from
+    return this
+  }
+  setTo(to: any[]) {
+    this.to = to
+    return this
+  }
+  setReplyTo(replyTo: any) {
+    this.reply_to = replyTo
+    return this
+  }
+  setSubject(subject: string) {
+    this.subject = subject
+    return this
+  }
+  setHtml(html: string) {
+    this.html = html
+    return this
+  }
+  setText(text: string) {
+    this.text = text
+    return this
+  }
+  setAttachments(attachments: any[]) {
+    this.attachments = attachments
+    return this
+  }
+  setTemplateId(templateId: string) {
+    this.template_id = templateId
+    return this
+  }
+  setVariables(variables: any) {
+    this.variables = variables
+    return this
+  }
+  setPersonalization(personalization: any) {
+    this.personalization = personalization
+    return this
+  }
+  setTags(tags: string[]) {
+    this.tags = tags
+    return this
+  }
+}
 
 import { SupportedType } from '@/application/admin/custom-messages/dto/custom-message.dto'
 import {
